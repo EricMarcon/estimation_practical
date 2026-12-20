@@ -147,10 +147,8 @@ set.seed(973)
 Measuring biodiversity requires both a robust theoretical framework [@Patil1982] and empirical techniques to effectively estimate the theoretical variables with real data [@Beck2010].
 In this paper I focus on species-neutral measures of diversity based on HCDT entropy [@Havrda1967; @Daroczy1970; @Tsallis1988] that fulfill the first requirement.
 Entropy measures the average information, that can be understood as surprise [@Shannon1948], brought by observing individuals of a community.
-Surprise is a decreasing function of probability dropping to 0 when probability is 1.
-HCDT entropy uses a parameterized surprise function that is the deformed logarithm of order $q$ of the reciprocal of probability [@Marcon2014a].
-Traditional measures of diversity, namely the number of species as well as Shannon's and Simpson's indices, are special cases of the HCDT entropy for values of $q$ equal to 0, 1 and 2.
-HCDT entropy should be transformed into Hill numbers [@Hill1973] for better interpretation of the value of diversity as an effective number of species [@Jost2006].
+Surprise is a decreasing function of probability dropping to 0 when probability is 1. HCDT entropy uses a parameterized surprise function that is the deformed logarithm of order $q$ of the reciprocal of probability [@Marcon2014a].
+Traditional measures of diversity, namely the number of species as well as Shannon's and Simpson's indices, are special cases of the HCDT entropy for values of $q$ equal to 0, 1 and 2. HCDT entropy should be transformed into Hill numbers [@Hill1973] for better interpretation of the value of diversity as an effective number of species [@Jost2006].
 Hill numbers are simply the deformed exponential of HCDT entropy [@Marcon2014a].
 Rather than focusing on a single value of $q$, a profile of diversity, i.e. a plot of diversity against $q$, can be built [@Tothmeresz1995].
 Low values of $q$ (starting from 0) give much importance to rare species, whilst higher values (usually up to 2) focus on abundant species.
@@ -298,7 +296,7 @@ $$
       {1 - \left(1 - \tilde{p}_s \right)^n
     }
   }
-$$
+$$ {#eq-H_ChaoShen}
 
 is the Chao-Shen estimator.
 
@@ -339,7 +337,7 @@ $$
       \sum_{v=1}^{n-n_s}{\left[ 
         \prod_{i=1}^{v}{\frac{i-q}{i} \prod_{j=1}^{v}{\left( 1-\frac{n_s-1}{n-j}\right) }} 
         \right] }}.
-$$
+$$ {#eq-h_q-est}
 
 @Zhang2013a shows that the bias due to ignoring the remaining terms is asymptotically normal and decays exponentially fast.
 We'll call the *Zhang-Grabchak* estimator the one based on $\tilde{h}_{q}$:
@@ -430,43 +428,30 @@ n_simulations <- 10#00
 alpha <- 0.05
 # log-normal distributions: sd similar to BCI
 sd_lnorm  <- 1.8
-# Geometric distributions: each species takes 10% of the remaining resources 
-prob_geom  <- 0.1
+# Geometric distributions: each species takes 5% of the remaining resources 
+prob_geom  <- 0.05
 ```
 
 ```{r}
 #| label: generate_communities
 library("divent")
-# rdistribution generates a probability distribution
-rdistribution <- function(
-    distribution, 
-    species_number,
-    sd_lnorm,
-    prob_geom) {
-  # Generate the distribution
-  switch(
-    distribution,
-    lnorm = (rlnorm(species_number, meanlog = 0, sdlog = sd_lnorm) -> n) / 
-      sum(n),
-    geom = prob_geom /
-      (1 - (1 - prob_geom)^species_number) * 
-      (1 - prob_geom)^(0:(species_number - 1))
-  ) %>% 
-    # Return a probabilities object (package divent)
-    as_probabilities() %>% 
-    # Name it
-    mutate(site = paste0(distribution, richness))
-}
-
 # Generate distributions
-for (distribution in distributions)
-{
+for (distribution in distributions) {
   for (richness in richnesses) {
     # Variable names are e.g. 
     # p_geom300 for probabilities of a geometric distribution of 300 species
     assign(
-      paste0("p_", distribution, richness), 
-      rdistribution(distribution, richness, sd_lnorm, prob_geom)
+      paste0("p_", distribution, richness),
+      as_probabilities(
+        rcommunity(
+          1, 
+          size = 1E6, 
+          species_number = richness,
+          distribution = distribution,
+          sd_lnorm = sd_lnorm,
+          prob_geom = prob_geom
+        )
+      )
     )
   }
 }
@@ -505,8 +490,7 @@ Both contain 300 species.
 The performance of each estimator was calculated as its average relative bias on all values of $q$ (i.e. the average difference between the mean simulated entropy and its true value) and it Root Mean Square Error (RMSE, i.e. the square root of the sum of the squared bias and the variance, divided by the true value).
 The true entropy of each reference distribution was calculated with the known values of $p_s$.
 For each reference distribution, 1000 random samples of the chosen size were drawn in a multinomial distribution respecting the reference probabilities $p_s$.
-Entropy was calculated for $q$ between 0 and 2.
-The average entropy and its first and last 2.5% quantiles were retained to build the profile and its confidence envelope (which is quite different from that of the estimation of real communities).
+Entropy was calculated for $q$ between 0 and 2. The average entropy and its first and last 2.5% quantiles were retained to build the profile and its confidence envelope (which is quite different from that of the estimation of real communities).
 Finally, entropy was transformed into diversity to be plotted.
 
 # Results
@@ -523,6 +507,7 @@ ggtheme_set()
 # Compare estimated and actual sample coverages
 ggC <- function(probabilities, sizes) {
   prob <- as.numeric(probabilities)
+  # Prepare the result matrix
   the_coverage <- matrix(0, nrow = length(sizes), ncol = 2)
   for (i in seq_along(sizes)) {
     the_community <- as.numeric(
@@ -535,7 +520,7 @@ ggC <- function(probabilities, sizes) {
     the_coverage[i, ] <- c(
       # Real coverage
       sum(prob * (the_community > 0)),
-      #Estimated coverage
+      # Estimated coverage
       coverage(the_community, as_numeric = TRUE)
     )
   }
@@ -572,7 +557,7 @@ A model II linear regression [@Legendre2014] validates the accuracy of the estim
 
 ## Entropy and diversity
 
-The root mean square error of the estimators is shown on figure \@ref(fig:RMSE) for the log-normal and the geometric distributions with 300 species when 1000 individuals are sampled, a typical tropical forest inventory of trees.
+The root mean square error of the estimators is shown on figure @fig-RMSE for the log-normal and the geometric distributions with 300 species when 1000 individuals are sampled, a typical tropical forest inventory of trees.
 
 Unsurprisingly, the plug-in estimator is severely biased and has the poorest results in the tests.
 The Chao-Jost estimator systematically outperforms the Zhang-Grabchak estimator (which actually performs little better than the plugin-estimator here) by construction.
@@ -632,7 +617,6 @@ for (distribution_var in distribution_vars) {
   
   # Calculate real diversity
   the_probability %>% 
-    as.numeric %>% 
     profile_hill(
       orders = orders,
       as_numeric = TRUE,
@@ -641,35 +625,22 @@ for (distribution_var in distribution_vars) {
     the_diversity 
     
   # Create a metacommunity made of simulated communities
-  the_metacommunity <- rcommunity(
+  rcommunity(
     n = n_simulations,
     size = sample_size,
     prob = as.numeric(the_probability)
-  ) %>% 
-  # Store it in a matrix
-  as.matrix() ->
+  ) ->
   the_communities
 
   for (estimator in estimators) {
     # Run the simulations according to the plan
-    profile.matrix <- foreach::foreach(
-      simulation = seq_len(n_simulations),
-      .combine = rbind,
-      .options.future = list(seed = TRUE)
-    ) %dofuture% {
-      profile_simulated <- profile_hill(
-        the_communities[simulation, ],
-        orders = orders,
-        estimator = estimator,
-        as_numeric = TRUE,
-        check_arguments = FALSE
-      )
-      # Update the progress bar
-      # progress()
-      # Return the matrix
-      profile_simulated
-    }
-    
+    profile.matrix <- profile_hill(
+      the_communities,
+      orders = orders,
+      estimator = estimator,
+      as_numeric = TRUE,
+      check_arguments = FALSE
+    )
     # Statistics
     profile_mean <- colMeans(profile.matrix)
     profile_var <- apply(
@@ -692,7 +663,7 @@ for (distribution_var in distribution_vars) {
 RMSE %>% 
   as.data.frame.table(responseName = "RMSE") %>% 
   as_tibble() %>% 
-  mutate(Order = as.numeric(Order)) ->
+  mutate(Order = as.numeric(levels(Order))[Order]) ->
   RMSE.tibble
 
 # Plots
@@ -730,7 +701,7 @@ Close to $q=0$, the jackknife-unveiled estimator has a higher variance making it
 :::
 
 The discussion will focus on the best two estimators: Chao-Jost and jackknife-unveiled, ignoring the iChao-unveiled estimator which takes place between them but is too similar to the jackknife-unveiled to bring decisive arguments for the discussion.
-Figure \@ref(fig:Profiles) shows their profiles for a 1000-individual sample of a log-normal distribution of 300 species, with their confidence intervals.
+Figure @fig-profiles shows their profiles for a 1000-individual sample of a log-normal distribution of 300 species, with their confidence intervals.
 
 ::: {#fig-profiles}
 ```{r}
@@ -739,16 +710,18 @@ ggtheme_set()
 # Actual diversities
 the_probabilities <- bind_rows(p_lnorm300, p_geom300)
 
-the_communities <- bind_rows(
+bind_rows(
   (
-    rcommunity(1, size = 1000, prob = as.numeric(the_probabilities[1,])) %>% 
+    rcommunity(1, size = 1000, prob = as.numeric(p_lnorm300)) %>% 
     mutate(site = "lnorm")
   ),
   (
-    rcommunity(1, size = 1000, prob = as.numeric(the_probabilities[2,])) %>% 
+    rcommunity(1, size = 1000, prob = as.numeric(p_geom300)) %>% 
     mutate(site = "geom")
   )
-)
+) %>% 
+  mutate(across(where(is.numeric), ~ replace_na(., 0))) ->
+  the_communities
 
 the_communities %>% 
   profile_hill(
@@ -816,7 +789,7 @@ If one does not want to rely on the jackknife estimator for some reason, such as
 
 The most promising ways of research according to the present results are a better estimation of the remaining bias of the Zhang-Grabchak estimator and the improvement of the distribution modeling of the unveiled estimators.
 The first approach is that of the Chao-Jost estimator, which is limited by its estimation of the number of species (the lower bound, Chao1 estimator).
-The price for releasing this constraint is losing the elegant, closed form of the estimator allowed by appropriate approximations of the infinite sum of the unknown elements of eq.\@ref(eq:hq) for a numeric approximation.
+The price for releasing this constraint is losing the elegant, closed form of the estimator allowed by appropriate approximations of the infinite sum of the unknown elements of @eq-h_q for a numeric approximation.
 
 The distribution of species is modeled with two parameters in the unveiled estimators.
 This can be refined by extending the technique presented by @Chao2014c to higher orders of sample coverage.
@@ -857,9 +830,7 @@ grid.arrange(
 )
 ```
 
-Estimated diversity profile of the tree species of the BCI 50-ha plot.
-The shaded area is the 95% confidence interval of the estimation.
-Estimated diversity profiles of the tree species of the Paracou 1-ha plot #18.
+Estimated diversity profile of the tree species of (a) the BCI 50-ha plot and (b) Paracou 1-ha plot #18.
 The shaded zone is the 95% confidence interval of the estimation.
 :::
 
@@ -868,7 +839,7 @@ The first case is Barro Colorado Island's 50-ha plot of tropical forest, whose i
 225 species have been sampled, with a quite good fit to a log-normal distribution.
 The sample size is over 20000 individuals, the sample coverage is over 99.9%.
 Estimating the number of species with the Chao1 or the jackknife 1 estimators gives very similar results: 239 and 244 species.
-This is an unusually large dataset, whose diversity estimation (Figure \@ref(fig:BCIProfile)) is quite easy.
+This is an unusually large dataset, whose diversity estimation (Figure @fig-real_profiles) is quite easy.
 
 The best estimator is Chao-Jost since the Chao1 estimator is appropriate for the number of species.
 The 95% confidence interval of the estimation is built by resampling according to the technique by @Chao2015.
@@ -885,10 +856,10 @@ Clearly, the sampling effort is not sufficient for an accurate estimation: the s
 With no doubt, the Chao-Jost estimator will severely underestimate diversity.
 
 The jackknife-unveiled estimator is the best choice.
-Its confidence interval is very wide up to $q=0.3$ (Figure \@ref(fig:P18Profile)).
+Its confidence interval is very wide up to $q=0.3$ (Figure @fig-real_profiles b).
 Over $q=0.5$, the simulations above showed that the estimator has a very low variability, so the confidence interval is due to the uncertainty of the sampling only.
 At lower orders of diversity, the estimator's uncertainty amplifies it so the estimation is not reliable.
-In this case, the very little accuracy of the jackknife-unveiled estimator (the number of species is estimated between 237 and 439) is preferable to the far smaller confidence interval provided by a less variable but more biased estimator such as Chao-Jost that would probably not contain the actual values of low-order diversity (as in figure \@ref(fig:Profiles)).
+In this case, the very little accuracy of the jackknife-unveiled estimator (the number of species is estimated between 237 and 439) is preferable to the far smaller confidence interval provided by a less variable but more biased estimator such as Chao-Jost that would probably not contain the actual values of low-order diversity (as in Figure @fig-profiles).
 
 # Conclusion
 
