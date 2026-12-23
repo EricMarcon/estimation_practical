@@ -445,7 +445,7 @@ for (distribution in distributions) {
       as_probabilities(
         rcommunity(
           1, 
-          size = 1E6, 
+          size = .Machine$integer.max, 
           species_number = richness,
           distribution = distribution,
           sd_lnorm = sd_lnorm,
@@ -557,7 +557,7 @@ A model II linear regression [@Legendre2014] validates the accuracy of the estim
 
 ## Entropy and diversity
 
-The root mean square error of the estimators is shown on figure @fig-RMSE for the log-normal and the geometric distributions with 300 species when 1000 individuals are sampled, a typical tropical forest inventory of trees.
+The root mean square error of the estimators is shown on @fig-RMSE for the log-normal and the geometric distributions with 300 species when 1000 individuals are sampled, a typical tropical forest inventory of trees.
 
 Unsurprisingly, the plug-in estimator is severely biased and has the poorest results in the tests.
 The Chao-Jost estimator systematically outperforms the Zhang-Grabchak estimator (which actually performs little better than the plugin-estimator here) by construction.
@@ -578,12 +578,6 @@ The RMSE varies a lot according to the model.
 ```{r}
 #| label: RMSE
 ggtheme_set()
-library("doFuture")
-# Create a progressor
-library("progressr")
-#progress <- progressor(
-#  steps = n_simulations
-#)
 
 # List all probabilities created above
 ls() %>% 
@@ -619,18 +613,20 @@ for (distribution_var in distribution_vars) {
   the_probability %>% 
     profile_hill(
       orders = orders,
-      as_numeric = TRUE,
-      check_arguments = FALSE
+      estimator = "naive",
+      as_numeric = TRUE
     ) -> 
     the_diversity 
     
   # Create a metacommunity made of simulated communities
-  rcommunity(
-    n = n_simulations,
-    size = sample_size,
-    prob = as.numeric(the_probability)
-  ) ->
-  the_communities
+  the_probability %>% 
+    as.numeric() %>% 
+    rcommunity(
+      n = n_simulations,
+      size = sample_size,
+      prob = .
+    ) ->
+    the_communities
 
   for (estimator in estimators) {
     # Run the simulations according to the plan
@@ -638,22 +634,22 @@ for (distribution_var in distribution_vars) {
       the_communities,
       orders = orders,
       estimator = estimator,
-      as_numeric = TRUE,
-      check_arguments = FALSE
+      as_numeric = TRUE
     )
     # Statistics
-    profile_mean <- colMeans(profile.matrix)
+    profile_mean <- rowMeans(profile.matrix[, -1])
     profile_var <- apply(
-      profile.matrix,
-      MARGIN = 2,
+      profile.matrix[, -1],
+      MARGIN = 1,
       FUN = var
     )
-    profile_rmse <- sqrt((profile_mean - the_diversity)^2 + profile_var) / 
-      the_diversity
+    profile_rmse <- sqrt(
+      (profile_mean - the_diversity[, 2])^2 + profile_var
+    ) / the_diversity[, 2]
    
     # Save RMSE
     RMSE[
-      which(distributions == distribution),
+      which(distributions == distribution_var),
       which(estimators == estimator),
     ] <- profile_rmse
   }
@@ -701,39 +697,68 @@ Close to $q=0$, the jackknife-unveiled estimator has a higher variance making it
 :::
 
 The discussion will focus on the best two estimators: Chao-Jost and jackknife-unveiled, ignoring the iChao-unveiled estimator which takes place between them but is too similar to the jackknife-unveiled to bring decisive arguments for the discussion.
-Figure @fig-profiles shows their profiles for a 1000-individual sample of a log-normal distribution of 300 species, with their confidence intervals.
+@fig-profiles shows their profiles for a 1000-individual sample of a log-normal distribution of 300 species, with their confidence intervals.
 
 ::: {#fig-profiles}
 ```{r}
 #| label: profiles
 ggtheme_set()
-# Actual diversities
-the_probabilities <- bind_rows(p_lnorm300, p_geom300)
 
-bind_rows(
-  (
-    rcommunity(1, size = 1000, prob = as.numeric(p_lnorm300)) %>% 
-    mutate(site = "lnorm")
-  ),
-  (
-    rcommunity(1, size = 1000, prob = as.numeric(p_geom300)) %>% 
-    mutate(site = "geom")
-  )
-) %>% 
-  mutate(across(where(is.numeric), ~ replace_na(., 0))) ->
-  the_communities
+# Diversity of the community
+the_diversity <- profile_hill(p_lnorm300, orders = orders)
+# Set the max jackknife order
+jack_max <- 3
 
-the_communities %>% 
+# Draw 1000 communities from the lnorm300 distribution
+the_communities <- rcommunity(
+  n = n_simulations,
+  size = 1000, 
+  prob = as.numeric(p_lnorm300)
+)
+# Estimate their diversity
+the_profiles <- bind_rows(
   profile_hill(
-    orders = orders,
-    n_simulations = n_simulations
-  ) %>% 
-  bind_rows(
-    profile_hill(
-      the_probabilities, orders = orders,
-    )
-  ) %>% 
-  autoplot()
+    the_communities, 
+    estimator = "UnveilJ", 
+    jack_max = jack_max, 
+    orders = orders),
+  profile_hill(
+    the_communities, 
+    estimator = "ChaoJost", 
+    orders = orders
+  )
+)
+# Statistics
+the_profiles %>% 
+  group_by(estimator, order) %>% 
+  summarise(
+    div_mean = mean(diversity),
+    div_low = quantile(diversity, probs = alpha / 2),
+    div_high = quantile(diversity, probs = 1 - alpha / 2)
+  ) ->
+  the_estimates
+# Plot
+the_diversity %>% 
+  autoplot() +
+  geom_line(aes(x = order, y = diversity), color = "black") +
+  geom_line(
+    aes(x = order, y = div_mean, color = estimator),
+    data = the_estimates
+  ) +
+  geom_ribbon(
+    aes(
+      x = order, 
+      y = div_mean, 
+      ymin = div_low, 
+      ymax = div_high, 
+      fill = estimator, 
+      color = estimator
+    ),
+    data = the_estimates,
+    alpha = 0.2,
+    lty = 0
+  ) +
+  theme(legend.position = "none")
 ```
 
 Diversity profiles estimated from 1000 random samples of 1000 individuals from a log-normal community of 300 species.
@@ -778,7 +803,8 @@ An extensive and rigorous analysis of the influence of the parameters of the the
 
 The lower $q$, the more difficult the estimation is, but the estimation of the number of species has been long studied and simple rules of decision have been proposed [@Burnham1979; @Brose2003] to choose the most appropriate order of the jackknife estimator.
 Burnham and Overton derived a selection procedure to obtain the order allowing to minimize the RMSE of the estimation of the number of species.
-It is implemented in the package *SPECIES* [@Wang2011} for R. Brose *et al.* showed (empirically) hat the first-order jackknife is selected when the sample completeness [terminology by @Beck2010], i.e. the proportion of observed species $(S-{s}^{(n)}_{0})/S$ is over 3/4 (precisely 74% in their paper).
+It is implemented in the package *SPECIES* [@Wang2011] for R.
+Brose *et al.* showed (empirically) hat the first-order jackknife is selected when the sample completeness [terminology by @Beck2010], i.e. the proportion of observed species $(S-{s}^{(n)}_{0})/S$ is over 3/4 (precisely 74% in their paper).
 When it is less, higher orders have less bias but more variance.
 It is easy to estimate the number of species of an actual sample this way and compare it to the Chao1 estimator.
 If both coincide, the Chao-Jost estimator will perform well for the whole profile: its value at $q=0$ is that of Chao1.
@@ -835,11 +861,11 @@ The shaded zone is the 95% confidence interval of the estimation.
 :::
 
 The diversity of two real forest plots is estimated now.
-The first case is Barro Colorado Island's 50-ha plot of tropical forest, whose inventory data of trees over 10\~cm diameter at breast height are available in the package *vegan* [@Oksanen2012] for R.
+The first case is Barro Colorado Island's 50-ha plot of tropical forest, whose inventory data of trees over 10 cm diameter at breast height are available in the package *vegan* [@Oksanen2012] for R.
 225 species have been sampled, with a quite good fit to a log-normal distribution.
 The sample size is over 20000 individuals, the sample coverage is over 99.9%.
 Estimating the number of species with the Chao1 or the jackknife 1 estimators gives very similar results: 239 and 244 species.
-This is an unusually large dataset, whose diversity estimation (Figure @fig-real_profiles) is quite easy.
+This is an unusually large dataset, whose diversity estimation (@fig-real_profiles) is quite easy.
 
 The best estimator is Chao-Jost since the Chao1 estimator is appropriate for the number of species.
 The 95% confidence interval of the estimation is built by resampling according to the technique by @Chao2015.
@@ -856,10 +882,10 @@ Clearly, the sampling effort is not sufficient for an accurate estimation: the s
 With no doubt, the Chao-Jost estimator will severely underestimate diversity.
 
 The jackknife-unveiled estimator is the best choice.
-Its confidence interval is very wide up to $q=0.3$ (Figure @fig-real_profiles b).
+Its confidence interval is very wide up to $q=0.3$ (@fig-real_profiles b).
 Over $q=0.5$, the simulations above showed that the estimator has a very low variability, so the confidence interval is due to the uncertainty of the sampling only.
 At lower orders of diversity, the estimator's uncertainty amplifies it so the estimation is not reliable.
-In this case, the very little accuracy of the jackknife-unveiled estimator (the number of species is estimated between 237 and 439) is preferable to the far smaller confidence interval provided by a less variable but more biased estimator such as Chao-Jost that would probably not contain the actual values of low-order diversity (as in Figure @fig-profiles).
+In this case, the very little accuracy of the jackknife-unveiled estimator (the number of species is estimated between 237 and 439) is preferable to the far smaller confidence interval provided by a less variable but more biased estimator such as Chao-Jost that would probably not contain the actual values of low-order diversity (as in @fig-profiles).
 
 # Conclusion
 
