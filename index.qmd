@@ -424,7 +424,7 @@ orders <- c(
   0.15, 
   seq(from = 0.2, to = 0.6, by = 0.1)
 )
-n_simulations <- 10#00
+n_simulations <- 100#0
 alpha <- 0.05
 # log-normal distributions: sd similar to BCI
 sd_lnorm  <- 1.8
