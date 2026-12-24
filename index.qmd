@@ -582,6 +582,7 @@ The RMSE varies a lot according to the model.
 ::: {#fig-RMSE fig-env="figure*"}
 ```{r}
 #| label: RMSE
+#| out-width: 100%
 ggtheme_set()
 
 # List all probabilities created above
@@ -848,10 +849,34 @@ paracou_6_abd %>%
   profile_hill(
     orders = orders,
     n_simulations = n_simulations
-  ) %>% 
+  ) ->
+  paracou_6_profile
+paracou_6_profile %>% 
   autoplot() +
   theme(legend.position = "none") ->
   gg_paracou
+
+# Values for the text
+BCI_s_obs <- ncol(BCI)
+BCI_chao1 <- round(
+  div_richness(colSums(BCI), estimator = "Chao1", as_numeric = TRUE)
+)
+BCI_jack1 <- round(
+  div_richness(colSums(BCI), estimator = "jackknife", as_numeric = TRUE)
+)
+paracou_abd <- abd_sum(paracou_6_abd)$abundance[1]
+paracou_s_obs <- div_richness(
+  paracou_6_abd[1, ], 
+  estimator = "naive", 
+  as_numeric = TRUE
+)
+paracou_C <- coverage(paracou_6_abd[1, ], as_numeric = TRUE)
+paracou_chao1 <- round(
+  div_richness(paracou_6_abd[1, ], estimator = "Chao1", as_numeric = TRUE)
+)
+paracou_jack <- div_richness(paracou_6_abd[1, ], estimator = "jackknife")
+paracou_jack_order <- substr(paracou_jack$estimator, start = 11, stop = 11)
+paracou_jack3 <- round(paracou_jack$diversity)
 
 grid.arrange(
   gg_BCI  + labs(tag = "a"),
@@ -866,9 +891,9 @@ The shaded zone is the 95% confidence interval of the estimation.
 
 The diversity of two real forest plots is estimated now.
 The first case is Barro Colorado Island's 50-ha plot of tropical forest, whose inventory data of trees over 10 cm diameter at breast height are available in the *vegan* package [@Oksanen2012] for R.
-225 species have been sampled, with a quite good fit to a log-normal distribution.
+`r BCI_s_obs` species have been sampled, with a quite good fit to a log-normal distribution.
 The sample size is over 20000 individuals, the sample coverage is over 99.9%.
-Estimating the number of species with the Chao1 or the jackknife 1 estimators gives very similar results: 239 and 244 species.
+Estimating the number of species with the Chao1 or the jackknife 1 estimators gives very similar results: `r BCI_chao1` and `r BCI_jack1` species.
 This is an unusually large dataset, whose diversity estimation (@fig-real_profiles) is quite easy.
 
 The best estimator is Chao-Jost since the Chao1 estimator is appropriate for the number of species.
@@ -876,12 +901,12 @@ The 95% confidence interval of the estimation is built by resampling according t
 It is very small due to the abundance of data.
 
 The second example takes place at the other extreme of sampling intensity.
-A 1-ha plot (plot 18) of tropical forest in the experimental forest of Paracou, French Guiana [@Gourlet-Fleury2004], was inventoried.
+A 1.625-ha plot (plot 9, subplot 1) of tropical forest in the experimental forest of Paracou, French Guiana [@Gourlet-Fleury2004], was inventoried.
 Data are available in the *divent* package.
-Only <!--# variable values -->481 trees over 10 cm diameter at breast height have been sampled.
-They belong to 149 species.
-The sample coverage is $84.6 \pm 4.4\%$.
-The estimated number of species is 254 according to Chao1, but the appropriate Jackknife estimator (of order 3) returns 309 species.
+Only `r paracou_abd` trees over 10 cm diameter at breast height have been sampled.
+They belong to `r paracou_s_obs` species.
+The sample coverage is `r format(paracou_C, digits = 2)`.
+The estimated number of species is `r paracou_chao1` according to Chao1, but the appropriate Jackknife estimator (of order `r paracou_jack_order`) returns `r paracou_jack3` species.
 Clearly, the sampling effort is not sufficient for an accurate estimation: the sample coverage is too low and the estimation of the number of species too uncertain.
 With no doubt, the Chao-Jost estimator will severely underestimate diversity.
 
@@ -889,7 +914,7 @@ The jackknife-unveiled estimator is the best choice.
 Its confidence interval is very wide up to $q=0.3$ (@fig-real_profiles b).
 Over $q=0.5$, the simulations above showed that the estimator has a very low variability, so the confidence interval is due to the uncertainty of the sampling only.
 At lower orders of diversity, the estimator's uncertainty amplifies it so the estimation is not reliable.
-In this case, the very little accuracy of the jackknife-unveiled estimator (the number of species is estimated between 237 and 439) is preferable to the far smaller confidence interval provided by a less variable but more biased estimator such as Chao-Jost that would probably not contain the actual values of low-order diversity (as in @fig-profiles).
+In this case, the very little accuracy of the jackknife-unveiled estimator (the number of species is estimated between `r format(paracou_6_profile$inf[1], digits = 2)` and `r format(paracou_6_profile$sup[1], digits = 2)`) is preferable to the far smaller confidence interval provided by a less variable but more biased estimator such as Chao-Jost that would probably not contain the actual values of low-order diversity (as in @fig-profiles).
 
 # Conclusion
 
