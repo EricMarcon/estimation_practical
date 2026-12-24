@@ -301,7 +301,7 @@ $$ {#eq-H_ChaoShen}
 is the Chao-Shen estimator.
 
 A further progress can be done by replacing the conditional estimator of probabilities $\tilde{p}_s$ by that of @Chao2014c.
-Since the improved probability estimator depends on the generalized sample coverage, the improved *Chao-Shen* estimator will be named the *generalized coverage* estimator.
+Since the improved probability estimator depends on the generalized sample coverage, the improved *Chao-Shen* estimator will be named the *generalized-coverage* estimator.
 
 The third method has been derived by @Grassberger1988 who gave a reduced-bias estimator of the value of an integer at power $q$.
 ${p_s^q}$ is written as $n_s^q/n^q$ and $n_s^q$ is estimated [@Marcon2014a] as
@@ -356,8 +356,13 @@ The *Chao-Jost* estimator of HCDT entropy is:
 
 $$
   ^{q}{\tilde{H}}
-    = \frac{1}{q-1} \left[ 1 -\tilde{h}_q 
-    -\frac{{s}^{(n)}_{1}}{n} {\left( 1-A \right)}^{1-n} \left( A^{q-1} -\sum_{r=0}^{n-1}{\binom{q-1}{r} {\left(A-1\right)}^r} \right) \right].
+    = \frac{1}{q-1} \left[ 
+      \begin{aligned}
+      1 -\tilde{h}_q - \frac{{s}^{(n)}_{1}}{n} {\left(1 - A \right)}^{1 - n} \\
+      \times\left( A^{q-1} 
+        -\sum_{r=0}^{n-1}{\binom{q-1}{r} {\left(A - 1\right)}^r} \right)
+      \end{aligned}
+    \right].
 $$ {#eq-Chao_Jost}
 
 In absence of singletons and doubletons, $A$ is set to 1 and the estimator is identical to that of Zhang and Grabchak.
@@ -692,8 +697,7 @@ Estimated relative RMSE of the estimators of diversity based on `r n_simulations
 The RMSE is normalized by the actual diversity.
 It is quite high for low orders of diversity, especially for the geometric distribution.
 Values of $q$ over 1 are not shown because all estimators perform similarly well.
-The legend lists the estimators in the increasing order of RMSE for $q>0.1$, where the estimator with the lowest RMSE is the jackknife-unveiled one, closely followed by the iChao-unveiled and Chao-Jost.<!--# Double check -->
-Close to $q=0$, the jackknife-unveiled estimator has a higher variance making it the least reliable estimator.
+The legend lists the estimators in the increasing order of RMSE for $q>0.1$, where the estimator with the lowest RMSE is the jackknife-unveiled one, closely followed by the iChao-unveiled and Chao-Jost.<!--# Double check --> Close to $q=0$, the jackknife-unveiled estimator has a higher variance making it the least reliable estimator.
 :::
 
 The discussion will focus on the best two estimators: Chao-Jost and jackknife-unveiled, ignoring the iChao-unveiled estimator which takes place between them but is too similar to the jackknife-unveiled to bring decisive arguments for the discussion.
