@@ -422,7 +422,7 @@ estimators <- c(
 orders <- c(
   seq(from = 0, to = 0.1, by = 0.025), 
   0.15, 
-  seq(from = 0.2, to = 0.6, by = 0.1)
+  seq(from = 0.2, to = 1, by = 0.1)
 )
 n_simulations <- 100#0
 alpha <- 0.05
@@ -649,7 +649,7 @@ for (distribution_var in distribution_vars) {
    
     # Save RMSE
     RMSE[
-      which(distributions == distribution_var),
+      which(distribution_vars == distribution_var),
       which(estimators == estimator),
     ] <- profile_rmse
   }
