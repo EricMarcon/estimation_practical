@@ -156,7 +156,7 @@ Negative values of $q$ are not used because of poor mathematical properties of t
 Ordering communities in terms of diversity requires that their profile do not cross [@Tothmeresz1995]; else, declaring a community more diverse than another only holds for a range of values of $q$ reflecting the importance given to rare or frequent species [@Lande2000].
 
 To plot those profiles, diversity must be estimated from the data.
-Estimation bias [following the terminology of @Dauby2012] is a well-known issue [@Marcon2014a].
+Estimation bias [following the terminology of @Dauby2012] is a well-known issue.
 Real data are almost always samples of larger communities, so some species may have been missed.
 The induced bias on the Simpson entropy is smaller than on the Shannon entropy because the former assigns lower weights to rare species, i.e. the sampling bias is even more important when $q$ decreases.
 Another estimation bias has been widely studied by physicists who generally consider that all species of a given community are known and their probabilities quantified.
@@ -167,7 +167,7 @@ The need for corrections has generated a considerable literature in ecological s
 This paper tests the performance of the state-of-the-art estimators when applied to the kind of data ecologists have to deal with.
 It starts with simulated distributions that have the advantage of being easily manipulated to generate various sampling intensities and evaluate the bias and root mean square error (RMSE) of the estimators.
 The classical models of the literature, namely the log-normal and the geometric distributions are addressed.
-The log-normal distribution describes, at least roughly, many hyper-diverse ecosystems even though the link between its statistical success and the underlying ecological mechanisms is poorly documented [@Tokeshi1993].
+The log-normal distribution describes, at least roughly, many hyper-diverse ecosystems even though the link between its statistical success and the underlying ecological mechanisms is poorly documented [@Tokeshi1993] <!--# More positive refs needed -->.
 The geometric distribution is a far more difficult case because it is very uneven: the frequency of rare species is several orders of magnitude smaller than that of the frequent ones, making it impossible to observe with reasonable sampling effort [@Haegeman2013].
 The best-known and best-performing estimators, including three new ones, are applied to those distributions and two actual forest data sets.
 The purpose of the paper is to provide recommendations about the estimation technique to choose when facing different types of data and draw general conclusions about the possible accuracy of diversity estimation.
@@ -176,8 +176,8 @@ Phylogenetic entropy is the sum of HCDT entropy along an ultrametric tree [@Marc
 Phylogenetic diversity is then obtained as the deformed exponential of phyloentropy.
 In short, estimating phylodiversity relies on the methods presented here so the paper will focus on species-neutral diversity for clarity.
 
-All analyses are made whith the *divent* package for R [@R].
-This paper comes with a Shiny application available on GitHub[^1] to simulate communities and estimate their diversity.
+All analyses are made with the *divent* package [@Marcon2026] for R [@R].
+This paper comes with a Shiny application available on GitHub[^1] to simulate communities, including distributions not addressed here, and estimate their diversity.
 
 [^1]: https://github.com/EricMarcon/estimation
 
@@ -286,7 +286,7 @@ It must be seen here as a merely empirical tool.
 The second method relies on the @Horvitz1952 estimator of the weighted sum of a function of its elements ${x_1, x_2, ..., x_S}$, say $\sum_{s}{p_s f(x_s)}$ when some of them are not observed.
 An unbiased estimator of the sum is obtained when each term is divided by its probability to be observed $1-(1-p_s)^n$.
 @Chao2003 proposed to combine it with the estimator of the sample coverage: conditionally to the set of observed species, an unbiased estimator [@Ashbridge2000] of $p_s$ is $\tilde{p}_s = \hat{C} \hat{p}_s$.
-Chao and Shen estimated the Shannon entropy this way, and the method was extended to HCDT entropy [@Marcon2014a]:
+Chao and Shen estimated the Shannon entropy this way, and the method was straightforwardly extended to HCDT entropy [@Marcon2014a]:
 
 $$
   ^{q}{\tilde{H}} =
@@ -348,7 +348,7 @@ $$ {#eq-Zhang2014}
 
 Some attempts were made to estimate the remaining bias [@Zhang2013].
 The most achieved one is that of @Chao2015, completing @Chao2013.
-It relies on the estimation of the total number of species by the *Chao1* estimator and a few approximations including that the actual probabilities of unobserved species can be assumed almost equal.
+It relies on the estimation of the total number of species by the *Chao1* estimator and a few approximations including that the actual probabilities of unobserved species can be assumed almost equal <!--# To be checked in depth -->.
 A consequence is that the estimator of the average probability of species sampled once also equals the probability estimator of unobserved species.
 Its value is noted $A$.
 It is $2 {s}^{(n)}_{2} / {\left[\left( n-1 \right) {s}^{(n)}_{1} +2 {s}^{(n)}_{2} \right]}$ if singletons and doubletons are present or $2/{\left[\left(n-1\right)\left({s}^{(n)}_{1} -1\right)+2\right]}$ if doubletons are missing.
@@ -357,7 +357,7 @@ The *Chao-Jost* estimator of HCDT entropy is:
 $$
   ^{q}{\tilde{H}}
     = \frac{1}{q-1} \left[ 1 -\tilde{h}_q 
-    -\frac{{s}^{(n)}_{1}}{n} {\left( 1-A \right)}^{1-n} \left( A^{q-1} -\sum_{r=0}^{n-1}{\binom{q-1}{r} {\left(A-1\right)}^r} \right) \right]
+    -\frac{{s}^{(n)}_{1}}{n} {\left( 1-A \right)}^{1-n} \left( A^{q-1} -\sum_{r=0}^{n-1}{\binom{q-1}{r} {\left(A-1\right)}^r} \right) \right].
 $$ {#eq-Chao_Jost}
 
 In absence of singletons and doubletons, $A$ is set to 1 and the estimator is identical to that of Zhang and Grabchak.
@@ -389,7 +389,7 @@ The solution to this problem is simply to recenter the entropy distribution of r
 The re-sampling technique may just consist of drawing individuals in the observed community with replacement, or, equivalently, drawing a community in a multinomial distribution respecting the size and probability distribution of the observed community [@Marcon2014a].
 A more sophisticated technique has been proposed by @Chao2015.
 Given the sample size, the probability distribution of observed species can be estimated more accurately than by the estimator $\tilde{p}_s = \hat{C} \hat{p}_s$ which underestimates the probability of rare species [@Chao2014c].
-A better estimate of the probabilities is used (actually, a simplified version of that of the unveiled estimators above) and completed by an estimation of the number of unobserved species, whose probabilities are assumed identical.
+A better estimate of the probabilities is used (actually, a simplified version of that of the unveiled estimators above) <!--# Unclear -->and completed by an estimation of the number of unobserved species, whose probabilities are assumed identical.
 Despite these extra efforts, the distribution of the entropy of re-sampled community still has to be recentered.
 
 The confidence interval of a biased estimator must be understood as the variability of its results.
@@ -482,15 +482,15 @@ Rank-Abundance curves of 300 species following a log-normal (blue, top curve) or
 :::
 
 Artificial communities following those distributions are generated.
-@fig-whittaker presents a log-normal one, with log-standard-deviation equal to 1.8 (typical of the distribution of tree species in a rainforest) and a geometric distribution with parameter $p=0.1$.
+@fig-whittaker presents a log-normal one, with log-standard-deviation equal to 1.8 (typical of the distribution of tree species in a rainforest) and a geometric distribution with parameter $p=0.05$.
 Both contain 300 species.
 
 ## Evaluation of the performance of estimators
 
-The performance of each estimator was calculated as its average relative bias on all values of $q$ (i.e. the average difference between the mean simulated entropy and its true value) and it Root Mean Square Error (RMSE, i.e. the square root of the sum of the squared bias and the variance, divided by the true value).
+The performance of each estimator was calculated as its average relative bias on all values of $q$ (i.e. the average difference between the mean simulated entropy and its true value) and it Root Mean Square Error (RMSE, i.e. the square root of the sum of the squared bias and the variance, divided by the true value) <!--# Reformulate -->.
 The true entropy of each reference distribution was calculated with the known values of $p_s$.
 For each reference distribution, 1000 random samples of the chosen size were drawn in a multinomial distribution respecting the reference probabilities $p_s$.
-Entropy was calculated for $q$ between 0 and 2. The average entropy and its first and last 2.5% quantiles were retained to build the profile and its confidence envelope (which is quite different from that of the estimation of real communities).
+Entropy was calculated for $q$ between 0 and 2. The average entropy and its first and last 2.5% quantiles were retained to build the profile and its confidence envelope (which is quite different from that of the estimation of real communities <!--# Be more explicit -->).
 Finally, entropy was transformed into diversity to be plotted.
 
 # Results
@@ -545,7 +545,7 @@ grid.arrange(
 Estimated *vs* real sample coverage of simulated samples of a log-normal (a) or geometric (b) distribution of 300 species.
 Sample sizes are between 200 and 5000 individuals.
 The line represents the fit of a model II (Major Axis method) linear regression.
-a) log-normal distribution: The estimated sample coverage is 0.991 times the real one plus 0.009, with an $R^2$ value around 94%.
+a) log-normal distribution: The estimated sample coverage is <!--# variable values --> 0.991 times the real one plus 0.009, with an $R^2$ value around 94%.
 b) Geometric distribution: The estimated sample coverage is 1.046 times the real one minus 0.046, with an $R^2$ value around 69%.
 :::
 
@@ -691,8 +691,8 @@ grid.arrange(
 Estimated relative RMSE of the estimators of diversity based on `r n_simulations` samples of `r sample_size` individuals of each typical distribution: log-normal (a) and geometric (b) of 300 species.
 The RMSE is normalized by the actual diversity.
 It is quite high for low orders of diversity, especially for the geometric distribution.
-Values of $q$ over 0.6 are not shown because all estimators perform similarly well.
-The legend lists the estimators in the increasing order of RMSE for $q>0.1$, where the estimator with the lowest RMSE is the jackknife-unveiled one, closely followed by the iChao-unveiled and Chao-Jost.
+Values of $q$ over 1 are not shown because all estimators perform similarly well.
+The legend lists the estimators in the increasing order of RMSE for $q>0.1$, where the estimator with the lowest RMSE is the jackknife-unveiled one, closely followed by the iChao-unveiled and Chao-Jost.<!--# Double check -->
 Close to $q=0$, the jackknife-unveiled estimator has a higher variance making it the least reliable estimator.
 :::
 
@@ -763,9 +763,9 @@ the_diversity %>%
 
 Diversity profiles estimated from 1000 random samples of 1000 individuals from a log-normal community of 300 species.
 The black line represents the real diversity (starting from $^{0}{D} \approx 300$).
-The jackknife-unveiled estimator is plotted by the red line ($^{0}{\hat{D}} \approx 250$).
-Its confidence interval (red shade) is very wide.
-The Chao-Jost estimator (blue line: $^{0}{\hat{D}} \approx 200$) is more biased downward but its confidence interval (blue shade) is much smaller.
+The jackknife-unveiled estimator is plotted by the blue line ($^{0}{\hat{D}} \approx 250$).
+Its confidence interval (blue shade) is very wide.
+The Chao-Jost estimator (red line: $^{0}{\hat{D}} \approx 200$) is more biased downward but its confidence interval (red shade) is much smaller.
 :::
 
 # Discussion
@@ -861,7 +861,7 @@ The shaded zone is the 95% confidence interval of the estimation.
 :::
 
 The diversity of two real forest plots is estimated now.
-The first case is Barro Colorado Island's 50-ha plot of tropical forest, whose inventory data of trees over 10 cm diameter at breast height are available in the package *vegan* [@Oksanen2012] for R.
+The first case is Barro Colorado Island's 50-ha plot of tropical forest, whose inventory data of trees over 10 cm diameter at breast height are available in the *vegan* package [@Oksanen2012] for R.
 225 species have been sampled, with a quite good fit to a log-normal distribution.
 The sample size is over 20000 individuals, the sample coverage is over 99.9%.
 Estimating the number of species with the Chao1 or the jackknife 1 estimators gives very similar results: 239 and 244 species.
@@ -873,8 +873,8 @@ It is very small due to the abundance of data.
 
 The second example takes place at the other extreme of sampling intensity.
 A 1-ha plot (plot 18) of tropical forest in the experimental forest of Paracou, French Guiana [@Gourlet-Fleury2004], was inventoried.
-Data are available in the package *entropart* for R.
-Only 481 trees over 10 cm diameter at breast height have been sampled.
+Data are available in the *divent* package.
+Only <!--# variable values -->481 trees over 10 cm diameter at breast height have been sampled.
 They belong to 149 species.
 The sample coverage is $84.6 \pm 4.4\%$.
 The estimated number of species is 254 according to Chao1, but the appropriate Jackknife estimator (of order 3) returns 309 species.
