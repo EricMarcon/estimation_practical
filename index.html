@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en-GB" xml:lang="en-GB"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.10">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Eric Marcon">
+<meta name="keywords" content="biodiversity, entropy, estimation">
+
+<title>Practical Estimation of Diversity from Abundance Data</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="index_files/libs/clipboard/clipboard.min.js"></script>
+<script src="index_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="index_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="index_files/libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="index_files/libs/quarto-html/popper.min.js"></script>
+<script src="index_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="index_files/libs/quarto-html/anchor.min.js"></script>
+<link href="index_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="index_files/libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="index_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="index_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="index_files/libs/bootstrap/bootstrap-73de5ed13166ef7e35d44683d182f51a.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="colors.css">
+</head>
+
+<body class="quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction"><span class="header-section-number">1</span> Introduction</a></li>
+  <li><a href="#methods" id="toc-methods" class="nav-link" data-scroll-target="#methods"><span class="header-section-number">2</span> Methods</a>
+  <ul class="collapse">
+  <li><a href="#sample-coverage" id="toc-sample-coverage" class="nav-link" data-scroll-target="#sample-coverage"><span class="header-section-number">2.1</span> Sample coverage</a></li>
+  <li><a href="#estimators-of-entropy" id="toc-estimators-of-entropy" class="nav-link" data-scroll-target="#estimators-of-entropy"><span class="header-section-number">2.2</span> Estimators of entropy</a></li>
+  <li><a href="#confidence-intervals" id="toc-confidence-intervals" class="nav-link" data-scroll-target="#confidence-intervals"><span class="header-section-number">2.3</span> Confidence intervals</a></li>
+  <li><a href="#from-entropy-to-diversity" id="toc-from-entropy-to-diversity" class="nav-link" data-scroll-target="#from-entropy-to-diversity"><span class="header-section-number">2.4</span> From entropy to diversity</a></li>
+  <li><a href="#typical-distributions" id="toc-typical-distributions" class="nav-link" data-scroll-target="#typical-distributions"><span class="header-section-number">2.5</span> Typical distributions</a></li>
+  <li><a href="#evaluation-of-the-performance-of-estimators" id="toc-evaluation-of-the-performance-of-estimators" class="nav-link" data-scroll-target="#evaluation-of-the-performance-of-estimators"><span class="header-section-number">2.6</span> Evaluation of the performance of estimators</a></li>
+  </ul></li>
+  <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results"><span class="header-section-number">3</span> Results</a>
+  <ul class="collapse">
+  <li><a href="#sample-coverage-1" id="toc-sample-coverage-1" class="nav-link" data-scroll-target="#sample-coverage-1"><span class="header-section-number">3.1</span> Sample coverage</a></li>
+  <li><a href="#entropy-and-diversity" id="toc-entropy-and-diversity" class="nav-link" data-scroll-target="#entropy-and-diversity"><span class="header-section-number">3.2</span> Entropy and diversity</a></li>
+  </ul></li>
+  <li><a href="#discussion" id="toc-discussion" class="nav-link" data-scroll-target="#discussion"><span class="header-section-number">4</span> Discussion</a>
+  <ul class="collapse">
+  <li><a href="#the-sample-coverage-is-not-always-the-good-indicator-of-the-quality-of-estimation" id="toc-the-sample-coverage-is-not-always-the-good-indicator-of-the-quality-of-estimation" class="nav-link" data-scroll-target="#the-sample-coverage-is-not-always-the-good-indicator-of-the-quality-of-estimation"><span class="header-section-number">4.1</span> The sample coverage is not always the good indicator of the quality of estimation</a></li>
+  <li><a href="#comparing-the-diversity-of-real-communities-with-different-distributions-remains-intractable" id="toc-comparing-the-diversity-of-real-communities-with-different-distributions-remains-intractable" class="nav-link" data-scroll-target="#comparing-the-diversity-of-real-communities-with-different-distributions-remains-intractable"><span class="header-section-number">4.2</span> Comparing the diversity of real communities with different distributions remains intractable</a></li>
+  <li><a href="#estimating-the-number-of-species-is-the-critical-step" id="toc-estimating-the-number-of-species-is-the-critical-step" class="nav-link" data-scroll-target="#estimating-the-number-of-species-is-the-critical-step"><span class="header-section-number">4.3</span> Estimating the number of species is the critical step</a></li>
+  <li><a href="#better-but-probably-not-much-better-estimators-may-be-derived" id="toc-better-but-probably-not-much-better-estimators-may-be-derived" class="nav-link" data-scroll-target="#better-but-probably-not-much-better-estimators-may-be-derived"><span class="header-section-number">4.4</span> Better, but probably not much better, estimators may be derived</a></li>
+  </ul></li>
+  <li><a href="#application-to-real-data" id="toc-application-to-real-data" class="nav-link" data-scroll-target="#application-to-real-data"><span class="header-section-number">5</span> Application to real data</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion"><span class="header-section-number">6</span> Conclusion</a></li>
+  <li><a href="#acknowledgments" id="toc-acknowledgments" class="nav-link" data-scroll-target="#acknowledgments"><span class="header-section-number">7</span> Acknowledgments</a></li>
+  <li><a href="#bibliography" id="toc-bibliography" class="nav-link" data-scroll-target="#bibliography">References</a></li>
+  </ul>
+<div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="index.pdf"><i class="bi bi-file-pdf"></i>PDF (stylisharticle)</a></li></ul></div></nav>
+</div>
+<main class="content page-columns page-full" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Practical Estimation of Diversity from Abundance Data</h1>
+</div>
+
+
+<div class="quarto-title-meta-author">
+  <div class="quarto-title-meta-heading">Author</div>
+  <div class="quarto-title-meta-heading">Affiliations</div>
+  
+    <div class="quarto-title-meta-contents">
+    <p class="author"><a href="https://ericmarcon.github.io/">Eric Marcon</a> <a href="mailto:eric.marcon@agroparistech.fr" class="quarto-title-author-email"><i class="bi bi-envelope"></i></a> <a href="https://orcid.org/0000-0002-5249-321X" class="quarto-title-author-orcid" aria-label="ORCID profile for Eric Marcon"> <img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAA2ZpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuMC1jMDYwIDYxLjEzNDc3NywgMjAxMC8wMi8xMi0xNzozMjowMCAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wTU09Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9tbS8iIHhtbG5zOnN0UmVmPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvc1R5cGUvUmVzb3VyY2VSZWYjIiB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iIHhtcE1NOk9yaWdpbmFsRG9jdW1lbnRJRD0ieG1wLmRpZDo1N0NEMjA4MDI1MjA2ODExOTk0QzkzNTEzRjZEQTg1NyIgeG1wTU06RG9jdW1lbnRJRD0ieG1wLmRpZDozM0NDOEJGNEZGNTcxMUUxODdBOEVCODg2RjdCQ0QwOSIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDozM0NDOEJGM0ZGNTcxMUUxODdBOEVCODg2RjdCQ0QwOSIgeG1wOkNyZWF0b3JUb29sPSJBZG9iZSBQaG90b3Nob3AgQ1M1IE1hY2ludG9zaCI+IDx4bXBNTTpEZXJpdmVkRnJvbSBzdFJlZjppbnN0YW5jZUlEPSJ4bXAuaWlkOkZDN0YxMTc0MDcyMDY4MTE5NUZFRDc5MUM2MUUwNEREIiBzdFJlZjpkb2N1bWVudElEPSJ4bXAuZGlkOjU3Q0QyMDgwMjUyMDY4MTE5OTRDOTM1MTNGNkRBODU3Ii8+IDwvcmRmOkRlc2NyaXB0aW9uPiA8L3JkZjpSREY+IDwveDp4bXBtZXRhPiA8P3hwYWNrZXQgZW5kPSJyIj8+84NovQAAAR1JREFUeNpiZEADy85ZJgCpeCB2QJM6AMQLo4yOL0AWZETSqACk1gOxAQN+cAGIA4EGPQBxmJA0nwdpjjQ8xqArmczw5tMHXAaALDgP1QMxAGqzAAPxQACqh4ER6uf5MBlkm0X4EGayMfMw/Pr7Bd2gRBZogMFBrv01hisv5jLsv9nLAPIOMnjy8RDDyYctyAbFM2EJbRQw+aAWw/LzVgx7b+cwCHKqMhjJFCBLOzAR6+lXX84xnHjYyqAo5IUizkRCwIENQQckGSDGY4TVgAPEaraQr2a4/24bSuoExcJCfAEJihXkWDj3ZAKy9EJGaEo8T0QSxkjSwORsCAuDQCD+QILmD1A9kECEZgxDaEZhICIzGcIyEyOl2RkgwAAhkmC+eAm0TAAAAABJRU5ErkJggg=="></a></p>
+  </div>
+  <div class="quarto-title-meta-contents">
+        <p class="affiliation">
+            AgroParisTech
+          </p>
+        <p class="affiliation">
+            AMAP, CIRAD, CNRS, INRAE, IRD, Univ Montpellier
+          </p>
+      </div>
+  </div>
+
+<div class="quarto-title-meta">
+
+      
+  
+    
+  </div>
+  
+<div>
+  <div class="abstract">
+    <div class="block-title">Abstract</div>
+    <p>Measuring biodiversity requires empirical techniques to effectively estimate it from real data. The well-known underestimation of the number of species applies to low orders of diversity in general. The different ways to address this issue are reviewed here and nine estimators, including three new ones, are tested on geometric and log-normal distributions that represent realistic, hyper-diverse communities. The best two estimators allow a good estimation of diversity of orders over 0.5, even when the sampling effort is low. Criteria to choose the estimator are provided with the necessary code in the divent package for R.</p>
+  </div>
+</div>
+
+<div>
+  <div class="keywords">
+    <div class="block-title">Keywords</div>
+    <p>biodiversity, entropy, estimation</p>
+  </div>
+</div>
+
+</header>
+
+
+<section id="introduction" class="level1 page-columns page-full" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Introduction</h1>
+<p>Measuring biodiversity requires both a robust theoretical framework <span class="citation" data-cites="Patil1982">(<a href="#ref-Patil1982" role="doc-biblioref">Patil and Taillie 1982</a>)</span> and empirical techniques to effectively estimate the theoretical variables with real data <span class="citation" data-cites="Beck2010">(<a href="#ref-Beck2010" role="doc-biblioref">J. Beck and Schwanghart 2010</a>)</span>. In this paper I focus on species-neutral measures of diversity based on HCDT entropy <span class="citation" data-cites="Havrda1967 Daroczy1970 Tsallis1988">(<a href="#ref-Havrda1967" role="doc-biblioref">Havrda and Charvát 1967</a>; <a href="#ref-Daroczy1970" role="doc-biblioref">Daróczy 1970</a>; <a href="#ref-Tsallis1988" role="doc-biblioref">Tsallis 1988</a>)</span> that fulfill the first requirement. Entropy measures the average information, that can be understood as surprise <span class="citation" data-cites="Shannon1948">(<a href="#ref-Shannon1948" role="doc-biblioref">Shannon 1948</a>)</span>, brought by observing individuals of a community. Surprise is a decreasing function of probability dropping to 0 when probability is 1. HCDT entropy uses a parameterized surprise function that is the deformed logarithm of order <span class="math inline">\(q\)</span> of the reciprocal of probability <span class="citation" data-cites="Marcon2014a">(<a href="#ref-Marcon2014a" role="doc-biblioref">Marcon et al. 2014</a>)</span>. Traditional measures of diversity, namely the number of species as well as Shannon’s and Simpson’s indices, are special cases of the HCDT entropy for values of <span class="math inline">\(q\)</span> equal to 0, 1 and 2. HCDT entropy should be transformed into Hill numbers <span class="citation" data-cites="Hill1973">(<a href="#ref-Hill1973" role="doc-biblioref">Hill 1973</a>)</span> for better interpretation of the value of diversity as an effective number of species <span class="citation" data-cites="Jost2006">(<a href="#ref-Jost2006" role="doc-biblioref">Jost 2006</a>)</span>. Hill numbers are simply the deformed exponential of HCDT entropy <span class="citation" data-cites="Marcon2014a">(<a href="#ref-Marcon2014a" role="doc-biblioref">Marcon et al. 2014</a>)</span>. Rather than focusing on a single value of <span class="math inline">\(q\)</span>, a profile of diversity, i.e.&nbsp;a plot of diversity against <span class="math inline">\(q\)</span>, can be built <span class="citation" data-cites="Tothmeresz1995">(<a href="#ref-Tothmeresz1995" role="doc-biblioref">Tothmeresz 1995</a>)</span>. Low values of <span class="math inline">\(q\)</span> (starting from 0) give much importance to rare species, whilst higher values (usually up to 2) focus on abundant species. Negative values of <span class="math inline">\(q\)</span> are not used because of poor mathematical properties of their entropy <span class="citation" data-cites="Beck2009">(<a href="#ref-Beck2009" role="doc-biblioref">C. Beck 2009</a>)</span>, and values over 2 generally bring little more information. Ordering communities in terms of diversity requires that their profile do not cross <span class="citation" data-cites="Tothmeresz1995">(<a href="#ref-Tothmeresz1995" role="doc-biblioref">Tothmeresz 1995</a>)</span>; else, declaring a community more diverse than another only holds for a range of values of <span class="math inline">\(q\)</span> reflecting the importance given to rare or frequent species <span class="citation" data-cites="Lande2000">(<a href="#ref-Lande2000" role="doc-biblioref">Lande et al. 2000</a>)</span>.</p>
+<p>To plot those profiles, diversity must be estimated from the data. Estimation bias <span class="citation" data-cites="Dauby2012">(following the terminology of <a href="#ref-Dauby2012" role="doc-biblioref">Dauby and Hardy 2012</a>)</span> is a well-known issue. Real data are almost always samples of larger communities, so some species may have been missed. The induced bias on the Simpson entropy is smaller than on the Shannon entropy because the former assigns lower weights to rare species, i.e.&nbsp;the sampling bias is even more important when <span class="math inline">\(q\)</span> decreases. Another estimation bias has been widely studied by physicists who generally consider that all species of a given community are known and their probabilities quantified. Their main issue is not at all missing species but the non-linearity of entropy measures <span class="citation" data-cites="Bonachela2008">(see <a href="#ref-Bonachela2008" role="doc-biblioref">Bonachela et al. 2008</a> for a short review)</span>. Estimating probabilities at power <span class="math inline">\(q&gt;0\)</span> by the power of their estimator is an important source of underestimation of entropy. The need for corrections has generated a considerable literature in ecological statistics and statistical physics.</p>
+<p>This paper tests the performance of the state-of-the-art estimators when applied to the kind of data ecologists have to deal with. It starts with simulated distributions that have the advantage of being easily manipulated to generate various sampling intensities and evaluate the bias and root mean square error (RMSE) of the estimators. The classical models of the literature, namely the log-normal and the geometric distributions are addressed. The log-normal distribution describes, at least roughly, many hyper-diverse ecosystems even though the link between its statistical success and the underlying ecological mechanisms is poorly documented <span class="citation" data-cites="Tokeshi1993">(<a href="#ref-Tokeshi1993" role="doc-biblioref">Tokeshi 1993</a>)</span> <!--# More positive refs needed -->. The geometric distribution is a far more difficult case because it is very uneven: the frequency of rare species is several orders of magnitude smaller than that of the frequent ones, making it impossible to observe with reasonable sampling effort <span class="citation" data-cites="Haegeman2013">(<a href="#ref-Haegeman2013" role="doc-biblioref">Haegeman et al. 2013</a>)</span>. The best-known and best-performing estimators, including three new ones, are applied to those distributions and two actual forest data sets. The purpose of the paper is to provide recommendations about the estimation technique to choose when facing different types of data and draw general conclusions about the possible accuracy of diversity estimation.</p>
+<p>Phylogenetic entropy is the sum of HCDT entropy along an ultrametric tree <span class="citation" data-cites="Marcon2014b">(<a href="#ref-Marcon2014b" role="doc-biblioref">Marcon and Hérault 2015</a>)</span> so estimating it reduces to estimating HCDT entropy. Phylogenetic diversity is then obtained as the deformed exponential of phyloentropy. In short, estimating phylodiversity relies on the methods presented here so the paper will focus on species-neutral diversity for clarity.</p>
+<p>All analyses are made with the <em>divent</em> package <span class="citation" data-cites="Marcon2026">(<a href="#ref-Marcon2026" role="doc-biblioref"><strong>Marcon2026?</strong></a>)</span> for R <span class="citation" data-cites="R">(<a href="#ref-R" role="doc-biblioref">R Core Team 2026</a>)</span>. This paper comes with a Shiny application available on GitHub<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a> to simulate communities, including distributions not addressed here, and estimate their diversity.</p>
+<div class="no-row-height column-margin column-container"><div id="fn1"><p><sup>1</sup>&nbsp;https://github.com/EricMarcon/estimation</p></div></div></section>
+<section id="methods" class="level1 page-columns page-full" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Methods</h1>
+<p>Consider a community of species indexed by <span class="math inline">\(s\)</span>. <span class="math inline">\(n_{s}\)</span> is the number of individuals of species <span class="math inline">\(s\)</span> sampled in the community, <span class="math inline">\(n=\sum_s{n_{s}}\)</span> the total number of sampled individuals. The (unknown) probability <span class="math inline">\(p_{s}\)</span> for an individual to belong to species <span class="math inline">\(s\)</span> is naively estimated by <span class="math inline">\({\hat{p}}_{s}={n_{s}}/{n}\)</span>. The number of species represented by <span class="math inline">\(\nu\)</span> individuals in the sample of size <span class="math inline">\(n\)</span> is <span class="math inline">\({s}^{(n)}_{\nu}\)</span>, so <span class="math inline">\({s}^{(n)}_{0}\)</span> if the (unknown) number of unobserved species considering the sampling effort. <span class="math inline">\({s}^{(n)}_{\nu}\)</span> is considered as a realization of the random variable <span class="math inline">\({S}^{(n)}_{\nu}\)</span> so it is used to estimate its expectation <span class="math inline">\({\mathbb E}({S}^{(n)}_{\nu})\)</span>.</p>
+<p><span class="math inline">\(\pi_\nu\)</span> is the sum of the probabilities <span class="math inline">\(p_s\)</span> of species represented by <span class="math inline">\(\nu\)</span> individuals.</p>
+<p>The deformed logarithm formalism <span class="citation" data-cites="Tsallis1994">(<a href="#ref-Tsallis1994" role="doc-biblioref">Tsallis 1994</a>)</span> is very convenient to manipulate entropies. The deformed logarithm of order <span class="math inline">\(q\)</span> is defined as</p>
+<p><span id="eq-ln_q"><span class="math display">\[
+  \ln_q{x}=\frac{x^{1-q}-1}{1-q}.
+\tag{1}\]</span></span></p>
+<p>It converges to the natural logarithm when <span class="math inline">\(q\to 1\)</span>.</p>
+<p>The inverse function of <span class="math inline">\(\ln_q{x}\)</span> is the deformed exponential:</p>
+<p><span id="eq-exp_q"><span class="math display">\[
+  e^x_q=[1+(1-q)x]^{\frac{1}{1-q}}.
+\tag{2}\]</span></span></p>
+<p>Then, generalized entropy can be written in a form very similar to Shannon’s:</p>
+<p><span id="eq-H_q"><span class="math display">\[
+  ^{q}{H} = \sum_{s}{p_s \ln_q{\frac{1}{p_s}}}.
+\tag{3}\]</span></span></p>
+<p>If we call <em>rarity</em> the reciprocal of the probability of a species, information is the deformed logarithm of the rarity of each species, and entropy if the expectation of the information brought by an individual. Finally, diversity is the deformed exponential of entropy <span class="citation" data-cites="Marcon2014a">(<a href="#ref-Marcon2014a" role="doc-biblioref">Marcon et al. 2014</a>)</span>:</p>
+<p><span class="math display">\[
+  ^{q}{D} = e^{^{q}{H}}_q.
+\]</span></p>
+<section id="sample-coverage" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="sample-coverage"><span class="header-section-number">2.1</span> Sample coverage</h2>
+<p>The sample coverage <span class="citation" data-cites="Good1953">(<a href="#ref-Good1953" role="doc-biblioref">Good 1953</a>)</span> is the probability for an individual in the community to belong to a species observed in the sample. It equals the sums of the probabilities of the observed species. It is an essential tool for diversity estimation because it is included in some estimators, e.g. <span class="citation" data-cites="Chao2003">Chao and Shen (<a href="#ref-Chao2003" role="doc-biblioref">2003</a>)</span>, and it allows the evaluation of the completeness of the sampling <span class="citation" data-cites="Chao2012b">(<a href="#ref-Chao2012b" role="doc-biblioref">Chao and Jost 2012</a>)</span>. Its estimator given by Good is:</p>
+<p><span id="eq-C_Good"><span class="math display">\[
+    \hat{C} = 1-\frac{{s}^{(n)}_{1}}{n}
+\tag{4}\]</span></span></p>
+<p>It is biased <span class="citation" data-cites="Zhang2007">(<a href="#ref-Zhang2007" role="doc-biblioref">Zhang and Huang 2007</a>)</span>, because:</p>
+<p><span id="eq-C_bias"><span class="math display">\[
+  C = 1-\frac{{\mathbb E}({S}^{(n)}_{1}) - \pi_1}{n}
+\tag{5}\]</span></span></p>
+<p>Good’s estimator neglects the term <span class="math inline">\(\pi_1\)</span>, the sum of the probabilities of singletons. It was built from Turing’s frequency formula relating the average probability of species observed <span class="math inline">\(\nu\)</span> times to the number of species observed <span class="math inline">\(\nu+1\)</span> and <span class="math inline">\(\nu\)</span> times. This formula was improved by Chao <em>et al.</em> <span class="citation" data-cites="Chao2010a Chiu2014a">(<a href="#ref-Chao2010a" role="doc-biblioref">Chao and Shen 2010</a>; <a href="#ref-Chiu2014a" role="doc-biblioref">Chiu et al. 2014</a>)</span> to estimate <span class="math inline">\(\pi_1\)</span>. Estimating the number of species by the <em>Chao1</em> estimator <span class="citation" data-cites="Chao1984">(<a href="#ref-Chao1984" role="doc-biblioref">Chao 1984</a>)</span>, <span class="citation" data-cites="Chao2010a">Chao and Shen (<a href="#ref-Chao2010a" role="doc-biblioref">2010</a>)</span> obtained an improved estimator of the sample coverage:</p>
+<p><span id="eq-C_Chao"><span class="math display">\[
+    \hat{C} = 1-\frac{{s}^{(n)}_{1}}{n}\left[\frac{\left(n-1\right){s}^{(n)}_{1}}{\left(n-1\right){s}^{(n)}_{1}+2{s}^{(n)}_{2}{}}\right]
+\tag{6}\]</span></span></p>
+<p>This estimator was further used by <span class="citation" data-cites="Chao2015">Chao and Jost (<a href="#ref-Chao2015" role="doc-biblioref">2015</a>)</span> to derive an estimator of entropy (see below).</p>
+<p>An almost unbiased estimator was derived using the information provided by the whole distribution <span class="citation" data-cites="Chao1988 Zhang2007">(<a href="#ref-Chao1988" role="doc-biblioref">Chao et al. 1988</a>; <a href="#ref-Zhang2007" role="doc-biblioref">Zhang and Huang 2007</a>)</span>:</p>
+<p><span id="eq-C_Zhang"><span class="math display">\[
+  \hat{C}=1-\sum_{\nu=1}^{n}{\left(-1\right)}^{\nu+1}{\binom{n}{\nu}}^{-1}{s}^{(n)}_{\nu}
+\tag{7}\]</span></span></p>
+<p>It is used in this paper.</p>
+</section>
+<section id="estimators-of-entropy" class="level2" data-number="2.2">
+<h2 data-number="2.2" class="anchored" data-anchor-id="estimators-of-entropy"><span class="header-section-number">2.2</span> Estimators of entropy</h2>
+<p>The existing estimators and the new ones proposed here can be classified into four main methods.</p>
+<p>The first one consists of estimating the probabilities as well as possible and applying the definition of entropy so that</p>
+<p><span id="eq-H_plugin"><span class="math display">\[
+  ^{q}{\hat{H}} = \sum_{s}{{\hat{p}}_s \ln_q{\frac{1}{\hat{p}_s}}}.
+\tag{8}\]</span></span></p>
+<p>The simplest estimator just relies on the naive estimator of <span class="math inline">\(p_s\)</span>, i.e.&nbsp;<span class="math inline">\(\hat{p}_s = n_s/n\)</span>, to obtain a so-called plug-in estimator that we will name <em>naive</em>. The <em>naive</em> estimator is useless in hyper-diverse communities because it severely underestimates diversity because of unobserved species and of the non-linearity of the information function.</p>
+<p>Progress was made in estimating the actual distribution of the probability of species by fitting a model of their distribution to the data. The distribution of the unobserved species can be included if their number is estimated and a distribution form is chosen. <span class="citation" data-cites="Chao2014c">Chao et al. (<a href="#ref-Chao2014c" role="doc-biblioref">2015</a>)</span> used a two-parameter model based on the estimation of the generalized sample coverage (not detailed here), estimated the total richness with the <em>Chao1</em> estimator and modeled the unobserved species as a geometric distribution to unveil the complete rank-abundance distribution of an observed community. They applied the plug-in estimator to this distribution to obtain what will be called the <em>Chao-unveiled</em> estimator here.</p>
+<p>The <em>Chao1</em> estimator was built according to the same theoretical approach as that of the unveiled rank-abundance distribution. It is a lower-bound estimator of the number of species. It has been improved by <span class="citation" data-cites="Chiu2014a">Chiu et al. (<a href="#ref-Chiu2014a" role="doc-biblioref">2014</a>)</span> who slightly reduced its negative bias with the <em>iChao1</em> estimator, integrating species represented by 3 and 4 individuals. The <em>iChao-unveiled</em> estimator will be defined here as a variation on the <em>Chao-unveiled</em> estimator, where richness is estimated by the <em>iChao1</em> estimator.</p>
+<p>The <em>jackknife</em> estimator <span class="citation" data-cites="Burnham1979">(<a href="#ref-Burnham1979" role="doc-biblioref">Burnham and Overton 1979</a>)</span> has shown good performances to estimate richness when the sampling effort is too low for the <em>Chao1</em> estimator to perform well <span class="citation" data-cites="Brose2003">(<a href="#ref-Brose2003" role="doc-biblioref">Brose et al. 2003</a>)</span> even though it actually lacks theoretical support <span class="citation" data-cites="Cormack1989">(<a href="#ref-Cormack1989" role="doc-biblioref">Cormack 1989</a>)</span>. Estimating species richness with the <em>jackknife</em> estimator, whose order is selected according to the data, defines the <em>jackknife-unveiled</em> estimator. Using the <em>jackknife</em> estimator to unveil the tail of the abundance distribution was not the intention of <span class="citation" data-cites="Chao2014c">Chao et al. (<a href="#ref-Chao2014c" role="doc-biblioref">2015</a>)</span> because it is not consistent with their theoretical framework. It must be seen here as a merely empirical tool.</p>
+<p>The second method relies on the <span class="citation" data-cites="Horvitz1952">Horvitz and Thompson (<a href="#ref-Horvitz1952" role="doc-biblioref">1952</a>)</span> estimator of the weighted sum of a function of its elements <span class="math inline">\({x_1, x_2, ..., x_S}\)</span>, say <span class="math inline">\(\sum_{s}{p_s f(x_s)}\)</span> when some of them are not observed. An unbiased estimator of the sum is obtained when each term is divided by its probability to be observed <span class="math inline">\(1-(1-p_s)^n\)</span>. <span class="citation" data-cites="Chao2003">Chao and Shen (<a href="#ref-Chao2003" role="doc-biblioref">2003</a>)</span> proposed to combine it with the estimator of the sample coverage: conditionally to the set of observed species, an unbiased estimator <span class="citation" data-cites="Ashbridge2000">(<a href="#ref-Ashbridge2000" role="doc-biblioref">Ashbridge and Goudie 2000</a>)</span> of <span class="math inline">\(p_s\)</span> is <span class="math inline">\(\tilde{p}_s = \hat{C} \hat{p}_s\)</span>. Chao and Shen estimated the Shannon entropy this way, and the method was straightforwardly extended to HCDT entropy <span class="citation" data-cites="Marcon2014a">(<a href="#ref-Marcon2014a" role="doc-biblioref">Marcon et al. 2014</a>)</span>:</p>
+<p><span id="eq-H_ChaoShen"><span class="math display">\[
+  ^{q}{\tilde{H}} =
+  \sum_{s}{
+    \frac
+      {\tilde{p}_s \ln_q\dfrac{1}{\tilde{p}_s}}
+      {1 - \left(1 - \tilde{p}_s \right)^n
+    }
+  }
+\tag{9}\]</span></span></p>
+<p>is the Chao-Shen estimator.</p>
+<p>A further progress can be done by replacing the conditional estimator of probabilities <span class="math inline">\(\tilde{p}_s\)</span> by that of <span class="citation" data-cites="Chao2014c">Chao et al. (<a href="#ref-Chao2014c" role="doc-biblioref">2015</a>)</span>. Since the improved probability estimator depends on the generalized sample coverage, the improved <em>Chao-Shen</em> estimator will be named the <em>generalized coverage</em> estimator.</p>
+<p>The third method has been derived by <span class="citation" data-cites="Grassberger1988">Grassberger (<a href="#ref-Grassberger1988" role="doc-biblioref">1988</a>)</span> who gave a reduced-bias estimator of the value of an integer at power <span class="math inline">\(q\)</span>. <span class="math inline">\({p_s^q}\)</span> is written as <span class="math inline">\(n_s^q/n^q\)</span> and <span class="math inline">\(n_s^q\)</span> is estimated <span class="citation" data-cites="Marcon2014a">(<a href="#ref-Marcon2014a" role="doc-biblioref">Marcon et al. 2014</a>)</span> as</p>
+<p><span id="eq-nq"><span class="math display">\[
+  \tilde{n}^{q}_{s}
+  = \frac{\mathrm{\Gamma}\left(n_s +1\right)}{\mathrm{\Gamma}\left(n_s -q+1\right)}
+  + \frac{{\left(-1\right)}^n \mathrm{\Gamma}\left(1+q\right)\sin{\pi q}}{\pi\left(n+1\right)}
+\tag{10}\]</span></span></p>
+<p>where <span class="math inline">\(\Gamma(x)\)</span> is the Gamma function.</p>
+<p>The estimator of <span class="math inline">\({p_s^q}\)</span> is simply <span class="math inline">\(\tilde{p}^{q}_{s} = \tilde{n}^{q}_{s}/n^q\)</span>. It is plugged into the formula of entropy to obtain the <em>Grassberger</em> estimator:</p>
+<p><span id="eq-Grassberger"><span class="math display">\[
+  ^{q}{\tilde{H}}
+  = \frac{1-\sum_{s}{\tilde{p}^{q}_{s}}}{q-1}
+\tag{11}\]</span></span></p>
+<p>The last method has been the subject of an important literature whose review can be found in <span class="citation" data-cites="Chao2013">Chao et al. (<a href="#ref-Chao2013" role="doc-biblioref">2013</a>)</span>, Appendix A. It relies on the estimation of <span class="math inline">\(h_q=\sum_{s}{p_s^q}\)</span>. <span class="math inline">\(h_q\)</span> can be written as</p>
+<p><span id="eq-h_q"><span class="math display">\[
+  h_q = \sum_{r=0}^{\infty}{\binom{q-1}{r} \left(-1\right)^r \zeta_r}
+\tag{12}\]</span></span></p>
+<p>where <span class="math inline">\(\zeta_r\)</span> is the generalized Simpson entropy <span class="math inline">\(\sum_{s}{p_s(1-p_s)^r}\)</span> defined by <span class="citation" data-cites="Zhang2010">Zhang and Zhou (<a href="#ref-Zhang2010" role="doc-biblioref">2010</a>)</span> and studied by <span class="citation" data-cites="Grabchak2016">Grabchak et al. (<a href="#ref-Grabchak2016" role="doc-biblioref">2017</a>)</span>. The first <span class="math inline">\(n\)</span> elements of the sum, denoted <span class="math inline">\(\tilde{h}_{q}\)</span>, can be estimated with no bias <span class="citation" data-cites="Zhang2014">(<a href="#ref-Zhang2014" role="doc-biblioref">Zhang and Grabchak 2016</a>)</span> by</p>
+<p><span id="eq-h_q-est"><span class="math display">\[
+  \tilde{h}_{q} = \sum_{s=1}^{S}{{\hat{p}}_{s}
+      \sum_{v=1}^{n-n_s}{\left[
+        \prod_{i=1}^{v}{\frac{i-q}{i} \prod_{j=1}^{v}{\left( 1-\frac{n_s-1}{n-j}\right) }}
+        \right] }}.
+\tag{13}\]</span></span></p>
+<p><span class="citation" data-cites="Zhang2013a">Zhang (<a href="#ref-Zhang2013a" role="doc-biblioref">2013</a>)</span> shows that the bias due to ignoring the remaining terms is asymptotically normal and decays exponentially fast. We’ll call the <em>Zhang-Grabchak</em> estimator the one based on <span class="math inline">\(\tilde{h}_{q}\)</span>:</p>
+<p><span id="eq-Zhang2014"><span class="math display">\[
+  ^{q}{\tilde{H}} = \frac{1-\tilde{h}_{q}}{q-1}.
+\tag{14}\]</span></span></p>
+<p>Some attempts were made to estimate the remaining bias <span class="citation" data-cites="Zhang2013">(<a href="#ref-Zhang2013" role="doc-biblioref">Zhang and Grabchak 2013</a>)</span>. The most achieved one is that of <span class="citation" data-cites="Chao2015">Chao and Jost (<a href="#ref-Chao2015" role="doc-biblioref">2015</a>)</span>, completing <span class="citation" data-cites="Chao2013">Chao et al. (<a href="#ref-Chao2013" role="doc-biblioref">2013</a>)</span>. It relies on the estimation of the total number of species by the <em>Chao1</em> estimator and a few approximations including that the actual probabilities of unobserved species can be assumed almost equal <!--# To be checked in depth -->. A consequence is that the estimator of the average probability of species sampled once also equals the probability estimator of unobserved species. Its value is noted <span class="math inline">\(A\)</span>. It is <span class="math inline">\(2 {s}^{(n)}_{2} / {\left[\left( n-1 \right) {s}^{(n)}_{1} +2 {s}^{(n)}_{2} \right]}\)</span> if singletons and doubletons are present or <span class="math inline">\(2/{\left[\left(n-1\right)\left({s}^{(n)}_{1} -1\right)+2\right]}\)</span> if doubletons are missing. The <em>Chao-Jost</em> estimator of HCDT entropy is:</p>
+<p><span id="eq-Chao_Jost"><span class="math display">\[
+  ^{q}{\tilde{H}}
+    = \frac{1}{q-1} \left[ 1 -\tilde{h}_q
+    -\frac{{s}^{(n)}_{1}}{n} {\left( 1-A \right)}^{1-n} \left( A^{q-1} -\sum_{r=0}^{n-1}{\binom{q-1}{r} {\left(A-1\right)}^r} \right) \right].
+\tag{15}\]</span></span></p>
+<p>In absence of singletons and doubletons, <span class="math inline">\(A\)</span> is set to 1 and the estimator is identical to that of Zhang and Grabchak.</p>
+</section>
+<section id="confidence-intervals" class="level2" data-number="2.3">
+<h2 data-number="2.3" class="anchored" data-anchor-id="confidence-intervals"><span class="header-section-number">2.3</span> Confidence intervals</h2>
+<p>Two methods allow the evaluation of confidence intervals: asymptotic, closed forms are available for some estimators, or bootstrapping is required in the general case.</p>
+<p><span class="citation" data-cites="Esty1983">Esty (<a href="#ref-Esty1983" role="doc-biblioref">1983</a>)</span>, completed by <span class="citation" data-cites="Zhang2007">Zhang and Huang (<a href="#ref-Zhang2007" role="doc-biblioref">2007</a>)</span>, showed that the estimator of sample coverage (<a href="#eq-C_Zhang" class="quarto-xref">Equation&nbsp;7</a>) is asymptotically normal with the following confidence interval:</p>
+<p><span id="eq-C_CI"><span class="math display">\[
+    C=\hat{C}\pm t^{(n)}_{1-\alpha/2} \frac{\sqrt{{s}^{(n)}_{1}\left(1-\frac{{s}^{(n)}_{1}}{n}\right)+2{s}^{(n)}_{2}}}{n}
+\tag{16}\]</span></span></p>
+<p>Where <span class="math inline">\(t^{(n)}_{1-\alpha/2}\)</span> is the quantile of a Student distribution with <span class="math inline">\(n\)</span> degrees of freedom at the risk threshold <span class="math inline">\(\alpha\)</span>, here 1.96 for all sample sizes and <span class="math inline">\(\alpha=5\%\)</span>.</p>
+<p>The Zhang-Grabchak estimator is also asymptotically normal and comes with an asymptotic confidence interval <span class="citation" data-cites="Zhang2014">(<a href="#ref-Zhang2014" role="doc-biblioref">Zhang and Grabchak 2016</a>)</span> implemented in the <em>EntropyEstimation</em> package <span class="citation" data-cites="Cao2014">(<a href="#ref-Cao2014" role="doc-biblioref">Cao and Grabchak 2014</a>)</span>.</p>
+<p>The theoretical distribution of other estimators is unknown. They must be built by bootstrap techniques: the observed community is re-sampled, say 1000 times, and entropy is calculated each time. The <span class="math inline">\(\alpha/2\)</span> and <span class="math inline">\(1-\alpha/2\)</span> quantiles of the distribution of entropy are the bounds of the confidence interval. The issue of re-sampling a community is the same as that of sampling it: rare species are often eliminated, so the entropy is underestimated. Starting from the whole community, a first estimation bias is caused by sampling it. The estimators presented here aim at correcting it. When this observed community is re-sampled, a second estimation bias appears. Estimating the entropy of re-sampled communities with bias correction yields, on average, the entropy of the observed community estimated by the plug-in estimator <span class="citation" data-cites="Marcon2012a">(<a href="#ref-Marcon2012a" role="doc-biblioref">Marcon et al. 2012</a>)</span>: if the estimator works well, it eliminates the second estimation bias but it cannot address the first one. The solution to this problem is simply to recenter the entropy distribution of re-sampled communities around the value of the entropy of the observed community <span class="citation" data-cites="Marcon2012a Chao2015">(<a href="#ref-Marcon2012a" role="doc-biblioref">Marcon et al. 2012</a>; <a href="#ref-Chao2015" role="doc-biblioref">Chao and Jost 2015</a>)</span>.</p>
+<p>The re-sampling technique may just consist of drawing individuals in the observed community with replacement, or, equivalently, drawing a community in a multinomial distribution respecting the size and probability distribution of the observed community <span class="citation" data-cites="Marcon2014a">(<a href="#ref-Marcon2014a" role="doc-biblioref">Marcon et al. 2014</a>)</span>. A more sophisticated technique has been proposed by <span class="citation" data-cites="Chao2015">Chao and Jost (<a href="#ref-Chao2015" role="doc-biblioref">2015</a>)</span>. Given the sample size, the probability distribution of observed species can be estimated more accurately than by the estimator <span class="math inline">\(\tilde{p}_s = \hat{C} \hat{p}_s\)</span> which underestimates the probability of rare species <span class="citation" data-cites="Chao2014c">(<a href="#ref-Chao2014c" role="doc-biblioref">Chao et al. 2015</a>)</span>. A better estimate of the probabilities is used (actually, a simplified version of that of the unveiled estimators above) <!--# Unclear -->and completed by an estimation of the number of unobserved species, whose probabilities are assumed identical. Despite these extra efforts, the distribution of the entropy of re-sampled community still has to be recentered.</p>
+<p>The confidence interval of a biased estimator must be understood as the variability of its results. Since its bias is unknown, there is no guarantee that it contains the real value of diversity.</p>
+</section>
+<section id="from-entropy-to-diversity" class="level2" data-number="2.4">
+<h2 data-number="2.4" class="anchored" data-anchor-id="from-entropy-to-diversity"><span class="header-section-number">2.4</span> From entropy to diversity</h2>
+<p>All entropy estimations are finally transformed into diversity values to be interpretable <span class="citation" data-cites="Jost2006">(<a href="#ref-Jost2006" role="doc-biblioref">Jost 2006</a>)</span>. It is not correct to recenter the confidence interval of diversity estimations because of the non-linearity of the transformation of entropy into diversity <span class="citation" data-cites="Marcon2012a">(<a href="#ref-Marcon2012a" role="doc-biblioref">Marcon et al. 2012</a>)</span>. The correct process consists of evaluating entropy with its confidence interval and make the final exponential transformation of all values into diversity.</p>
+</section>
+<section id="typical-distributions" class="level2 page-columns page-full" data-number="2.5">
+<h2 data-number="2.5" class="anchored" data-anchor-id="typical-distributions"><span class="header-section-number">2.5</span> Typical distributions</h2>
+<p></p>
+<p></p>
+<p></p>
+<p></p>
+<p>Comparing the performance of estimators requires simulations of realistic communities. The focus is put on two opposed models making sense in ecology. The log-normal distribution <span class="citation" data-cites="Preston1948">(<a href="#ref-Preston1948" role="doc-biblioref">Preston 1948</a>)</span> fits well species-rich communities for several reasons, including populations dynamics <span class="citation" data-cites="Engen1996">(<a href="#ref-Engen1996" role="doc-biblioref">Engen and Lande 1996</a>)</span>, niche apportionment <span class="citation" data-cites="Bulmer1974">(<a href="#ref-Bulmer1974" role="doc-biblioref">Bulmer 1974</a>)</span>, or even statistical physics arguments <span class="citation" data-cites="Pueyo2007 Dewar2008">(<a href="#ref-Pueyo2007" role="doc-biblioref">Pueyo et al. 2007</a>; <a href="#ref-Dewar2008" role="doc-biblioref">Dewar and Porté 2008</a>)</span>. It is often well fitted empirically <span class="citation" data-cites="Tokeshi1990">(<a href="#ref-Tokeshi1990" role="doc-biblioref">Tokeshi 1990</a>)</span> even though it has been questioned theoretically <span class="citation" data-cites="Williamson2005">(<a href="#ref-Williamson2005" role="doc-biblioref">Williamson and Gaston 2005</a>)</span>. The local community distribution according to the neutral theory <span class="citation" data-cites="Volkov2003">(<a href="#ref-Volkov2003" role="doc-biblioref">Volkov et al. 2003</a>)</span> is not log-normal but departs from it very moderately. The logarithm of the species probabilities follows a Gaussian distribution.</p>
+<p>The geometric series model <span class="citation" data-cites="Motomura1932 Whittaker1972">(<a href="#ref-Motomura1932" role="doc-biblioref">Motomura 1932</a>; <a href="#ref-Whittaker1972" role="doc-biblioref">Whittaker 1972</a>)</span> generates far more uneven species distributions. In this model, the first species is represented by a part <span class="math inline">\(p\)</span> of the total resources. The second one has the same part <span class="math inline">\(p\)</span> of the remaining resources, and so on. Finally, probabilities are normalized to be proportional to the resources taken.</p>
+<div id="fig-whittaker" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-whittaker-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<p></p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/whittaker-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p></p>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-whittaker-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Rank-Abundance curves of 300 species following a log-normal (blue, top curve) or a geometric distribution (red, straight line)
+</figcaption>
+</figure>
+</div>
+<p>Artificial communities following those distributions are generated. <a href="#fig-whittaker" class="quarto-xref">Figure&nbsp;1</a> presents a log-normal one, with log-standard-deviation equal to 1.8 (typical of the distribution of tree species in a rainforest) and a geometric distribution with parameter <span class="math inline">\(p=0.05\)</span>. Both contain 300 species.</p>
+</section>
+<section id="evaluation-of-the-performance-of-estimators" class="level2" data-number="2.6">
+<h2 data-number="2.6" class="anchored" data-anchor-id="evaluation-of-the-performance-of-estimators"><span class="header-section-number">2.6</span> Evaluation of the performance of estimators</h2>
+<p>The performance of each estimator was calculated as its average relative bias on all values of <span class="math inline">\(q\)</span> (i.e.&nbsp;the average difference between the mean simulated entropy and its true value) and it Root Mean Square Error (RMSE, i.e.&nbsp;the square root of the sum of the squared bias and the variance, divided by the true value) <!--# Reformulate -->. The true entropy of each reference distribution was calculated with the known values of <span class="math inline">\(p_s\)</span>. For each reference distribution, 1000 random samples of the chosen size were drawn in a multinomial distribution respecting the reference probabilities <span class="math inline">\(p_s\)</span>. Entropy was calculated for <span class="math inline">\(q\)</span> between 0 and 2. The average entropy and its first and last 2.5% quantiles were retained to build the profile and its confidence envelope (which is quite different from that of the estimation of real communities <!--# Be more explicit -->). Finally, entropy was transformed into diversity to be plotted.</p>
+</section>
+</section>
+<section id="results" class="level1 page-columns page-full" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Results</h1>
+<p>Simulations of independent sampling of individuals in real communities are multinomial samples of various sizes in the chosen species distributions. Sample sizes are between 200 and 5000 individuals to cover a range from obvious undersampling to a high-effort inventory: 5000 individuals correspond to 9 to 10 ha of forest.</p>
+<section id="sample-coverage-1" class="level2 page-columns page-full" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="sample-coverage-1"><span class="header-section-number">3.1</span> Sample coverage</h2>
+<div id="fig-C_all" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full" data-fig-env="figure*">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-C_all-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<p></p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/C_all-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p></p>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-C_all-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Estimated <em>vs</em> real sample coverage of simulated samples of a log-normal (a) or geometric (b) distribution of 300 species. Sample sizes are between 200 and 5000 individuals. The line represents the fit of a model II (Major Axis method) linear regression. a) log-normal distribution: The estimated sample coverage is <!--# variable values --> 0.991 times the real one plus 0.009, with an <span class="math inline">\(R^2\)</span> value around 94%. b) Geometric distribution: The estimated sample coverage is 1.046 times the real one minus 0.046, with an <span class="math inline">\(R^2\)</span> value around 69%.
+</figcaption>
+</figure>
+</div>
+<p>Performances of the estimator of sample coverage are evaluated first. 2 communities of each size between 200 and 5000 individuals were sampled in each typical distribution. The real and estimated sample coverages are compared on <a href="#fig-C_all" class="quarto-xref">Figure&nbsp;2</a>. The estimation of sample coverage is very efficient. A model II linear regression <span class="citation" data-cites="Legendre2014">(<a href="#ref-Legendre2014" role="doc-biblioref">Legendre 2014</a>)</span> validates the accuracy of the estimation.</p>
+</section>
+<section id="entropy-and-diversity" class="level2 page-columns page-full" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="entropy-and-diversity"><span class="header-section-number">3.2</span> Entropy and diversity</h2>
+<p>The root mean square error of the estimators is shown on <a href="#fig-RMSE" class="quarto-xref">Figure&nbsp;3</a> for the log-normal and the geometric distributions with 300 species when 1000 individuals are sampled, a typical tropical forest inventory of trees.</p>
+<p>Unsurprisingly, the plug-in estimator is severely biased and has the poorest results in the tests. The Chao-Jost estimator systematically outperforms the Zhang-Grabchak estimator (which actually performs little better than the plugin-estimator here) by construction. Its complementary estimation is not paid by increased variance. The Grassberger estimator is totally inefficient for low values of <span class="math inline">\(q\)</span> as already noticed by <span class="citation" data-cites="Marcon2014a">Marcon et al. (<a href="#ref-Marcon2014a" role="doc-biblioref">2014</a>)</span>. The generalized coverage estimator outperforms Chao-Shen because of its better estimation of conditional probabilities. The Chao-unveiled estimator is almost confused with the Chao-Jost estimator. Both are outperformed by the iChao-unveiled estimator because it improves the estimation of the number of species. The jackknife-unveiled estimator is more flexible than the previous ones to estimate the number of species. The order of the jackknife estimator it uses changes between simulations, causing an excessive variance for <span class="math inline">\(q&lt;0.1\)</span>. It performs best for higher orders of diversity.</p>
+<p>Results are consistent whatever the model. The general pattern is a poor estimation of low orders of diversity, and a quite accurate estimation of high orders, as previously shown by <span class="citation" data-cites="Haegeman2013">Haegeman et al. (<a href="#ref-Haegeman2013" role="doc-biblioref">2013</a>)</span>. The RMSE varies a lot according to the model.</p>
+<div id="fig-RMSE" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full" data-fig-env="figure*">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-RMSE-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<p></p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/RMSE-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p></p>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-RMSE-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Estimated relative RMSE of the estimators of diversity based on 100 samples of 1000 individuals of each typical distribution: log-normal (a) and geometric (b) of 300 species. The RMSE is normalized by the actual diversity. It is quite high for low orders of diversity, especially for the geometric distribution. Values of <span class="math inline">\(q\)</span> over 1 are not shown because all estimators perform similarly well. The legend lists the estimators in the increasing order of RMSE for <span class="math inline">\(q&gt;0.1\)</span>, where the estimator with the lowest RMSE is the jackknife-unveiled one, closely followed by the iChao-unveiled and Chao-Jost.<!--# Double check --> Close to <span class="math inline">\(q=0\)</span>, the jackknife-unveiled estimator has a higher variance making it the least reliable estimator.
+</figcaption>
+</figure>
+</div>
+<p>The discussion will focus on the best two estimators: Chao-Jost and jackknife-unveiled, ignoring the iChao-unveiled estimator which takes place between them but is too similar to the jackknife-unveiled to bring decisive arguments for the discussion. <a href="#fig-profiles" class="quarto-xref">Figure&nbsp;4</a> shows their profiles for a 1000-individual sample of a log-normal distribution of 300 species, with their confidence intervals.</p>
+<div id="fig-profiles" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-profiles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<p></p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/profiles-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p></p>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-profiles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Diversity profiles estimated from 1000 random samples of 1000 individuals from a log-normal community of 300 species. The black line represents the real diversity (starting from <span class="math inline">\(^{0}{D} \approx 300\)</span>). The jackknife-unveiled estimator is plotted by the blue line (<span class="math inline">\(^{0}{\hat{D}} \approx 250\)</span>). Its confidence interval (blue shade) is very wide. The Chao-Jost estimator (red line: <span class="math inline">\(^{0}{\hat{D}} \approx 200\)</span>) is more biased downward but its confidence interval (red shade) is much smaller.
+</figcaption>
+</figure>
+</div>
+</section>
+</section>
+<section id="discussion" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Discussion</h1>
+<p>The underlying distribution of species is the most important determinant of the success of diversity estimation: the estimation bias of heavy-tailed distributions decays more slowly when the sample size is increased <span class="citation" data-cites="Zhang2013">(<a href="#ref-Zhang2013" role="doc-biblioref">Zhang and Grabchak 2013</a>)</span>. Estimating the low-order diversity of a sample from a geometric distribution is all but impossible <span class="citation" data-cites="Haegeman2013">(<a href="#ref-Haegeman2013" role="doc-biblioref">Haegeman et al. 2013</a>)</span> but the low-order diversity of log-normal communities can be estimated meaningfully when the sample size is sufficient. Empirically, it is not possible to discriminate a severely-censured geometric distribution and a log-normal one <span class="citation" data-cites="Tokeshi1993">(<a href="#ref-Tokeshi1993" role="doc-biblioref">Tokeshi 1993</a>)</span>: both models fit well since most of the difference is contained by the unobserved tails of the distributions. So, theoretical, ecological arguments about the actual distribution of the community are necessary to decide whether an estimation of diversity is reliable.</p>
+<p>Diversity of order over 0.5 is pretty well estimated in the context of this paper. Haegeman <em>et al.</em> showed that this remains true for <span class="math inline">\(q \geq 1\)</span>, even when geometric communities of millions of species with parameter 0.5 (the most abundant species takes half the resources, the second one a quarter and so on) are addressed.</p>
+<section id="the-sample-coverage-is-not-always-the-good-indicator-of-the-quality-of-estimation" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="the-sample-coverage-is-not-always-the-good-indicator-of-the-quality-of-estimation"><span class="header-section-number">4.1</span> The sample coverage is not always the good indicator of the quality of estimation</h2>
+<p>The sample coverage can not be used as a proxy for how much an estimate of diversity can be relied upon. At the same sampling effort, the sample coverage appears to be higher for the geometric distribution: far more species are not sampled than in a log-normal distribution, but their total probability is smaller. For example, samples of 200 individuals drawn in 300-species geometric and log-normal communities yield an average estimation of 54 and 149 species by the jackknife-unveiled estimator, but the respective sample coverages are over 95% for the geometric distribution versus around 81% for the log-normal one. The estimation bias of the geometric distribution is thus much greater for low orders of diversity even though the sample coverage is higher.</p>
+<p><span class="citation" data-cites="Chao2012b">Chao and Jost (<a href="#ref-Chao2012b" role="doc-biblioref">2012</a>)</span> argue in favor of the sample coverage as a better measure of the sampling effort than the sample size: this must be understood as long as the underlying distribution of communities is the same. Then, standardizing the sampling effort by the sample coverage is pertinent.</p>
+</section>
+<section id="comparing-the-diversity-of-real-communities-with-different-distributions-remains-intractable" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="comparing-the-diversity-of-real-communities-with-different-distributions-remains-intractable"><span class="header-section-number">4.2</span> Comparing the diversity of real communities with different distributions remains intractable</h2>
+<p>When the number of species of the theoretical distributions is doubled, everything else equal, the sampling bias increases. With the same sampling effort, the coverage of the log-normal distribution decreases. Doubling the effort brings both the sample coverage and the bias back to their previous level, with a reduced variance. These operations can be reproduced with the Shiny application provided with the paper.</p>
+<p>This is a very simple and intuitive behavior, but it is completely different with the geometric distribution: the sample coverage does not change when richness is doubled because the probabilities of the 300 rarest species are negligible. Doubling the sample size does not restore the bias level. An extensive and rigorous analysis of the influence of the parameters of the theoretical distributions (beyond manipulating the number of species) is not the scope of this paper, but this simple example shows that no general and simple rules are available to compare the low-order diversity of communities of different nature.</p>
+</section>
+<section id="estimating-the-number-of-species-is-the-critical-step" class="level2" data-number="4.3">
+<h2 data-number="4.3" class="anchored" data-anchor-id="estimating-the-number-of-species-is-the-critical-step"><span class="header-section-number">4.3</span> Estimating the number of species is the critical step</h2>
+<p>The lower <span class="math inline">\(q\)</span>, the more difficult the estimation is, but the estimation of the number of species has been long studied and simple rules of decision have been proposed <span class="citation" data-cites="Burnham1979 Brose2003">(<a href="#ref-Burnham1979" role="doc-biblioref">Burnham and Overton 1979</a>; <a href="#ref-Brose2003" role="doc-biblioref">Brose et al. 2003</a>)</span> to choose the most appropriate order of the jackknife estimator. Burnham and Overton derived a selection procedure to obtain the order allowing to minimize the RMSE of the estimation of the number of species. It is implemented in the package <em>SPECIES</em> <span class="citation" data-cites="Wang2011">(<a href="#ref-Wang2011" role="doc-biblioref">Wang 2011</a>)</span> for R. Brose <em>et al.</em> showed (empirically) hat the first-order jackknife is selected when the sample completeness <span class="citation" data-cites="Beck2010">(terminology by <a href="#ref-Beck2010" role="doc-biblioref">J. Beck and Schwanghart 2010</a>)</span>, i.e.&nbsp;the proportion of observed species <span class="math inline">\((S-{s}^{(n)}_{0})/S\)</span> is over 3/4 (precisely 74% in their paper). When it is less, higher orders have less bias but more variance. It is easy to estimate the number of species of an actual sample this way and compare it to the Chao1 estimator. If both coincide, the Chao-Jost estimator will perform well for the whole profile: its value at <span class="math inline">\(q=0\)</span> is that of Chao1. Else, the jackknife-unveiled estimator will be the best choice since its value at <span class="math inline">\(q=0\)</span> is the optimal-order jackknife. If one does not want to rely on the jackknife estimator for some reason, such as its poor theoretical support, the iChao-unveiled estimator is a reasonable compromise as a lower bound estimation.</p>
+</section>
+<section id="better-but-probably-not-much-better-estimators-may-be-derived" class="level2" data-number="4.4">
+<h2 data-number="4.4" class="anchored" data-anchor-id="better-but-probably-not-much-better-estimators-may-be-derived"><span class="header-section-number">4.4</span> Better, but probably not much better, estimators may be derived</h2>
+<p>The most promising ways of research according to the present results are a better estimation of the remaining bias of the Zhang-Grabchak estimator and the improvement of the distribution modeling of the unveiled estimators. The first approach is that of the Chao-Jost estimator, which is limited by its estimation of the number of species (the lower bound, Chao1 estimator). The price for releasing this constraint is losing the elegant, closed form of the estimator allowed by appropriate approximations of the infinite sum of the unknown elements of <a href="#eq-h_q" class="quarto-xref">Equation&nbsp;12</a> for a numeric approximation.</p>
+<p>The distribution of species is modeled with two parameters in the unveiled estimators. This can be refined by extending the technique presented by <span class="citation" data-cites="Chao2014c">Chao et al. (<a href="#ref-Chao2014c" role="doc-biblioref">2015</a>)</span> to higher orders of sample coverage. In both cases, better fitting the data to reduce the bias has its limits because the variance of estimation is likely to increase <span class="citation" data-cites="Bonachela2008">(<a href="#ref-Bonachela2008" role="doc-biblioref">Bonachela et al. 2008</a>)</span>. So, the estimators presented here may not be far from the optimum trade-off (less bias with the jackknife-unveiled estimator, less variance with Chao-Jost).</p>
+</section>
+</section>
+<section id="application-to-real-data" class="level1 page-columns page-full" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> Application to real data</h1>
+<div id="fig-real_profiles" class="quarto-float quarto-figure quarto-figure-center anchored page-columns page-full" data-fig-env="figure*">
+<figure class="quarto-float quarto-float-fig figure page-columns page-full">
+<div aria-describedby="fig-real_profiles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<p></p>
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="index_files/figure-html/real_profiles-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p></p>
+</div>
+<figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-real_profiles-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: Estimated diversity profile of the tree species of (a) the BCI 50-ha plot and (b) Paracou 1-ha plot #18. The shaded zone is the 95% confidence interval of the estimation.
+</figcaption>
+</figure>
+</div>
+<p>The diversity of two real forest plots is estimated now. The first case is Barro Colorado Island’s 50-ha plot of tropical forest, whose inventory data of trees over 10 cm diameter at breast height are available in the <em>vegan</em> package <span class="citation" data-cites="Oksanen2012">(<a href="#ref-Oksanen2012" role="doc-biblioref">Oksanen et al. 2012</a>)</span> for R. 225 species have been sampled, with a quite good fit to a log-normal distribution. The sample size is over 20000 individuals, the sample coverage is over 99.9%. Estimating the number of species with the Chao1 or the jackknife 1 estimators gives very similar results: 239 and 244 species. This is an unusually large dataset, whose diversity estimation (<a href="#fig-real_profiles" class="quarto-xref">Figure&nbsp;5</a>) is quite easy.</p>
+<p>The best estimator is Chao-Jost since the Chao1 estimator is appropriate for the number of species. The 95% confidence interval of the estimation is built by resampling according to the technique by <span class="citation" data-cites="Chao2015">Chao and Jost (<a href="#ref-Chao2015" role="doc-biblioref">2015</a>)</span>. It is very small due to the abundance of data.</p>
+<p>The second example takes place at the other extreme of sampling intensity. A 1-ha plot (plot 18) of tropical forest in the experimental forest of Paracou, French Guiana <span class="citation" data-cites="Gourlet-Fleury2004">(<a href="#ref-Gourlet-Fleury2004" role="doc-biblioref">Gourlet-Fleury et al. 2004</a>)</span>, was inventoried. Data are available in the <em>divent</em> package. Only <!--# variable values -->481 trees over 10 cm diameter at breast height have been sampled. They belong to 149 species. The sample coverage is <span class="math inline">\(84.6 \pm 4.4\%\)</span>. The estimated number of species is 254 according to Chao1, but the appropriate Jackknife estimator (of order 3) returns 309 species. Clearly, the sampling effort is not sufficient for an accurate estimation: the sample coverage is too low and the estimation of the number of species too uncertain. With no doubt, the Chao-Jost estimator will severely underestimate diversity.</p>
+<p>The jackknife-unveiled estimator is the best choice. Its confidence interval is very wide up to <span class="math inline">\(q=0.3\)</span> (<a href="#fig-real_profiles" class="quarto-xref">Figure&nbsp;5</a> b). Over <span class="math inline">\(q=0.5\)</span>, the simulations above showed that the estimator has a very low variability, so the confidence interval is due to the uncertainty of the sampling only. At lower orders of diversity, the estimator’s uncertainty amplifies it so the estimation is not reliable. In this case, the very little accuracy of the jackknife-unveiled estimator (the number of species is estimated between 237 and 439) is preferable to the far smaller confidence interval provided by a less variable but more biased estimator such as Chao-Jost that would probably not contain the actual values of low-order diversity (as in <a href="#fig-profiles" class="quarto-xref">Figure&nbsp;4</a>).</p>
+</section>
+<section id="conclusion" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> Conclusion</h1>
+<p>This paper tried to evaluate the performance of diversity estimation in real conditions with simulation studies covering a reasonable set of models. Unsurprisingly, estimating diversity is more difficult when the species distribution has a heavier tail and the number of species is greater. As of the state of the art, the recommendation is to apply the Chao-Jost, the iChao-unveiled or the jackknife-unveiled estimator and consider diversity of order lower than 0.5 with caution.</p>
+<p>When the sampling effort is high enough to allow a correct estimation of the number of species with the Chao1 estimator, the estimation by Chao-Jost is quite good down to <span class="math inline">\(q=0\)</span>. If this is not the case, the jackknife-unveiled estimator provides better results but with a higher variability. A conservative compromise for a first estimation of diversity, before choosing between Chao-Jost and jackknife-unveiled, is the iChao-unveiled estimator.</p>
+<p>The <em>entropart</em> package for R allows computing species-neutral diversity and phylodiversity with all the estimators presented here.</p>
+</section>
+<section id="acknowledgments" class="level1" data-number="7">
+<h1 data-number="7"><span class="header-section-number">7</span> Acknowledgments</h1>
+<p>This work has benefited from an “Investissement d’Avenir” grant managed by Agence Nationale de la Recherche (CEBA, ref. ANR-10-LABX-25-01).</p>
+</section>
+<section id="bibliography" class="level1 unnumbered">
+
+
+</section>
+
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-Ashbridge2000" class="csl-entry" role="listitem">
+Ashbridge, J., and Ian B. J. Goudie. 2000. <span>‘Coverage-Adjusted Estimators for Mark-Recapture in Heterogeneous Populations’</span>. <em>Communications in Statistics - Simulation and Computation</em> 29 (4): 1215–37. <a href="https://doi.org/10.1080/03610910008813661">https://doi.org/10.1080/03610910008813661</a>.
+</div>
+<div id="ref-Beck2009" class="csl-entry" role="listitem">
+Beck, Christian. 2009. <span>‘Generalised Information and Entropy Measures in Physics’</span>. <em>Contemporary Physics</em> 50 (4): 495–510. <a href="https://doi.org/10.1080/00107510902823517">https://doi.org/10.1080/00107510902823517</a>.
+</div>
+<div id="ref-Beck2010" class="csl-entry" role="listitem">
+Beck, Jan, and Wolfgang Schwanghart. 2010. <span>‘Comparing Measures of Species Diversity from Incomplete Inventories: An Update’</span>. <em>Methods in Ecology and Evolution</em> 1 (1): 38–44. <a href="https://doi.org/10.1111/j.2041-210X.2009.00003.x">https://doi.org/10.1111/j.2041-210X.2009.00003.x</a>.
+</div>
+<div id="ref-Bonachela2008" class="csl-entry" role="listitem">
+Bonachela, Juan A., Haye Hinrichsen, and Miguel A. Muñoz. 2008. <span>‘Entropy Estimates of Small Data Sets’</span>. <em>Journal of Physics A: Mathematical and Theoretical</em> 41 (202001): 1–9. <a href="https://doi.org/10.1088/1751-8113/41/20/202001">https://doi.org/10.1088/1751-8113/41/20/202001</a>.
+</div>
+<div id="ref-Brose2003" class="csl-entry" role="listitem">
+Brose, Ulrich, Neo D. Martinez, and Richard J. Williams. 2003. <span>‘Estimating Species Richness: <span>Sensitivity</span> to Sample Coverage and Insensitivity to Spatial Patterns’</span>. <em>Ecology</em> 84 (9): 2364–77. <a href="https://doi.org/10.1890/02-0558">https://doi.org/10.1890/02-0558</a>.
+</div>
+<div id="ref-Bulmer1974" class="csl-entry" role="listitem">
+Bulmer, M. G. 1974. <span>‘On Fitting the Poisson Lognormal Distribution to Species-Abundance Data’</span>. <em>Biometrics</em> 30 (1): 101–10. <a href="https://doi.org/10.2307/1939021">https://doi.org/10.2307/1939021</a>.
+</div>
+<div id="ref-Burnham1979" class="csl-entry" role="listitem">
+Burnham, K. P., and W. S. Overton. 1979. <span>‘Robust Estimation of Population Size When Capture Probabilities Vary Among Animals’</span>. <em>Ecology</em> 60 (5): 927–36. <a href="https://doi.org/10.2307/1936861">https://doi.org/10.2307/1936861</a>.
+</div>
+<div id="ref-Cao2014" class="csl-entry" role="listitem">
+Cao, Lijuan, and Michael Grabchak. 2014. <em><span>EntropyEstimation</span>: <span>Estimation</span> of Entropy and Related Quantities</em>. R Package. <a href="https://doi.org/10.32614/CRAN.package.EntropyEstimation">https://doi.org/10.32614/CRAN.package.EntropyEstimation</a>.
+</div>
+<div id="ref-Chao1984" class="csl-entry" role="listitem">
+Chao, Anne. 1984. <span>‘Nonparametric Estimation of the Number of Classes in a Population’</span>. <em>Scandinavian Journal of Statistics</em> 11 (4): 265–70. <a href="https://www.jstor.org/stable/4615964">https://www.jstor.org/stable/4615964</a>.
+</div>
+<div id="ref-Chao2014c" class="csl-entry" role="listitem">
+Chao, Anne, T. C. Hsieh, Robin L. Chazdon, Robert K. Colwell, and Nicholas J. Gotelli. 2015. <span>‘Unveiling the Species-Rank Abundance Distribution by Generalizing <span>Good-Turing</span> Sample Coverage Theory’</span>. <em>Ecology</em> 96 (5): 1189–201. <a href="https://doi.org/10.1890/14-0550.1">https://doi.org/10.1890/14-0550.1</a>.
+</div>
+<div id="ref-Chao2012b" class="csl-entry" role="listitem">
+Chao, Anne, and Lou Jost. 2012. <span>‘Coverage-Based Rarefaction and Extrapolation: Standardizing Samples by Completeness Rather Than Size’</span>. <em>Ecology</em> 93 (12): 2533–47. <a href="https://doi.org/10.1890/11-1952.1">https://doi.org/10.1890/11-1952.1</a>.
+</div>
+<div id="ref-Chao2015" class="csl-entry" role="listitem">
+Chao, Anne, and Lou Jost. 2015. <span>‘Estimating Diversity and Entropy Profiles via Discovery Rates of New Species’</span>. <em>Methods in Ecology and Evolution</em> 6 (8): 873–82. <a href="https://doi.org/10.1111/2041-210X.12349">https://doi.org/10.1111/2041-210X.12349</a>.
+</div>
+<div id="ref-Chao1988" class="csl-entry" role="listitem">
+Chao, Anne, Shen-Ming Lee, and T.-C. Chen. 1988. <span>‘A Generalized <span>Good</span>’s Nonparametric Coverage Estimator’</span>. <em>Chinese Journal of Mathematics</em> 16: 189–99. <a href="https://www.jstor.org/stable/43836340">https://www.jstor.org/stable/43836340</a>.
+</div>
+<div id="ref-Chao2003" class="csl-entry" role="listitem">
+Chao, Anne, and Tsung-Jen Shen. 2003. <span>‘Nonparametric Estimation of <span>Shannon</span>’s Index of Diversity When There Are Unseen Species in Sample’</span>. <em>Environmental and Ecological Statistics</em> 10 (4): 429–43. <a href="https://doi.org/10.1023/A:1026096204727">https://doi.org/10.1023/A:1026096204727</a>.
+</div>
+<div id="ref-Chao2010a" class="csl-entry" role="listitem">
+Chao, Anne, and Tsung-Jen Shen. 2010. <em>Program <span>SPADE</span>: <span>Species</span> Prediction and Diversity Estimation. <span>Program</span> and User’s Guide.</em> CARE.
+</div>
+<div id="ref-Chao2013" class="csl-entry" role="listitem">
+Chao, Anne, Yi-Ting Wang, and Lou Jost. 2013. <span>‘Entropy and the Species Accumulation Curve: A Novel Entropy Estimator via Discovery Rates of New Species’</span>. <em>Methods in Ecology and Evolution</em> 4 (11): 1091–100. <a href="https://doi.org/10.1111/2041-210x.12108">https://doi.org/10.1111/2041-210x.12108</a>.
+</div>
+<div id="ref-Chiu2014a" class="csl-entry" role="listitem">
+Chiu, Chun-Huo, Yi-Ting Wang, Bruno A. Walther, and Anne Chao. 2014. <span>‘An Improved Nonparametric Lower Bound of Species Richness via a Modified <span>Good-Turing</span> Frequency Formula’</span>. <em>Biometrics</em> 70 (3): 671–82. <a href="https://doi.org/10.1111/biom.12200">https://doi.org/10.1111/biom.12200</a>.
+</div>
+<div id="ref-Cormack1989" class="csl-entry" role="listitem">
+Cormack, R. M. 1989. <span>‘Log-Linear Models for Capture-Recapture’</span>. <em>Biometrics</em> 45 (2): 395–413. <a href="https://doi.org/10.2307/2531485">https://doi.org/10.2307/2531485</a>.
+</div>
+<div id="ref-Daroczy1970" class="csl-entry" role="listitem">
+Daróczy, Zoltán. 1970. <span>‘Generalized Information Functions’</span>. <em>Information and Control</em> 16 (1): 36–51. <a href="https://doi.org/10.1016/s0019-9958(70)80040-7">https://doi.org/10.1016/s0019-9958(70)80040-7</a>.
+</div>
+<div id="ref-Dauby2012" class="csl-entry" role="listitem">
+Dauby, Gilles, and Olivier J. Hardy. 2012. <span>‘Sampled-Based Estimation of Diversity Sensu Stricto by Transforming <span>Hurlbert</span> Diversities into Effective Number of Species’</span>. <em>Ecography</em> 35 (7): 661–72. <a href="https://doi.org/10.1111/j.1600-0587.2011.06860.x">https://doi.org/10.1111/j.1600-0587.2011.06860.x</a>.
+</div>
+<div id="ref-Dewar2008" class="csl-entry" role="listitem">
+Dewar, Roderick C., and Annabel Porté. 2008. <span>‘Statistical Mechanics Unifies Different Ecological Patterns’</span>. <em>Journal of Theoretical Biology</em> 251 (3): 389–403. <a href="https://doi.org/10.1016/j.jtbi.2007.12.007">https://doi.org/10.1016/j.jtbi.2007.12.007</a>.
+</div>
+<div id="ref-Engen1996" class="csl-entry" role="listitem">
+Engen, Steinar, and Russell Lande. 1996. <span>‘Population Dynamic Models Generating the Lognormal Species Abundance Distribution’</span>. <em>Mathematical Biosciences</em> 132 (2): 169–83. <a href="https://doi.org/10.1016/0025-5564(95)00054-2">https://doi.org/10.1016/0025-5564(95)00054-2</a>.
+</div>
+<div id="ref-Esty1983" class="csl-entry" role="listitem">
+Esty, Warren W. 1983. <span>‘A Normal Limit Law for a Nonparametric Estimator of the Coverage of a Random Sample’</span>. <em>The Annals of Statistics</em> 11 (3): 905–12. <a href="https://doi.org/10.2307/2240652">https://doi.org/10.2307/2240652</a>.
+</div>
+<div id="ref-Good1953" class="csl-entry" role="listitem">
+Good, I. J. 1953. <span>‘The Population Frequency of Species and the Estimation of Population Parameters’</span>. <em>Biometrika</em> 40 (3/4): 237–64. <a href="https://doi.org/10.1093/biomet/40.3-4.237">https://doi.org/10.1093/biomet/40.3-4.237</a>.
+</div>
+<div id="ref-Gourlet-Fleury2004" class="csl-entry" role="listitem">
+Gourlet-Fleury, Sylvie, Jean Marc Guehl, and Olivier Laroussinie. 2004. <em>Ecology &amp; Management of a Neotropical Rainforest. <span>Lessons</span> Drawn from <span>Paracou</span>, a Long-Term Experimental Research Site in <span>French Guiana</span></em>. Elsevier.
+</div>
+<div id="ref-Grabchak2016" class="csl-entry" role="listitem">
+Grabchak, Michael, Eric Marcon, Gabriel Lang, and Zhiyi Zhang. 2017. <span>‘The Generalized <span>Simpson</span>’s Entropy Is a Measure of Biodiversity’</span>. <em>Plos One</em> 12 (3): e0173305. <a href="https://doi.org/10.1371/journal.pone.0173305">https://doi.org/10.1371/journal.pone.0173305</a>.
+</div>
+<div id="ref-Grassberger1988" class="csl-entry" role="listitem">
+Grassberger, Peter. 1988. <span>‘Finite Sample Corrections to Entropy and Dimension Estimates’</span>. <em>Physics Letters A</em> 128 (6-7): 369–73. <a href="https://doi.org/10.1016/0375-9601(88)90193-4">https://doi.org/10.1016/0375-9601(88)90193-4</a>.
+</div>
+<div id="ref-Haegeman2013" class="csl-entry" role="listitem">
+Haegeman, Bart, Jérôme Hamelin, John Moriarty, Peter Neal, Jonathan Dushoff, and Joshua S. Weitz. 2013. <span>‘Robust Estimation of Microbial Diversity in Theory and in Practice’</span>. <em>The ISME Journal</em> 7 (6): 1092–101. <a href="https://doi.org/10.1038/ismej.2013.10">https://doi.org/10.1038/ismej.2013.10</a>.
+</div>
+<div id="ref-Havrda1967" class="csl-entry" role="listitem">
+Havrda, Jan, and František Charvát. 1967. <span>‘Quantification Method of Classification Processes. <span>Concept</span> of Structural Alpha-Entropy’</span>. <em>Kybernetika</em> 3 (1): 30–35.
+</div>
+<div id="ref-Hill1973" class="csl-entry" role="listitem">
+Hill, M. O. 1973. <span>‘Diversity and Evenness: <span>A</span> Unifying Notation and Its Consequences’</span>. <em>Ecology</em> 54 (2): 427–32. <a href="https://doi.org/10.2307/1934352">https://doi.org/10.2307/1934352</a>.
+</div>
+<div id="ref-Horvitz1952" class="csl-entry" role="listitem">
+Horvitz, D. G., and D. J. Thompson. 1952. <span>‘A Generalization of Sampling Without Replacement from a Finite Universe’</span>. <em>Journal of the American Statistical Association</em> 47 (260): 663–85. <a href="https://doi.org/10.1080/01621459.1952.10483446">https://doi.org/10.1080/01621459.1952.10483446</a>.
+</div>
+<div id="ref-Jost2006" class="csl-entry" role="listitem">
+Jost, Lou. 2006. <span>‘Entropy and Diversity’</span>. <em>Oikos</em> 113 (2): 363–75. <a href="https://doi.org/10.1111/j.2006.0030-1299.14714.x">https://doi.org/10.1111/j.2006.0030-1299.14714.x</a>.
+</div>
+<div id="ref-Lande2000" class="csl-entry" role="listitem">
+Lande, Russell, Philip J. DeVries, and Thomas R. Walla. 2000. <span>‘When Species Accumulation Curves Intersect: Implications for Ranking Diversity Using Small Samples’</span>. <em>Oikos</em> 89 (3): 601–5. <a href="https://doi.org/10.1034/j.1600-0706.2000.890320.x">https://doi.org/10.1034/j.1600-0706.2000.890320.x</a>.
+</div>
+<div id="ref-Legendre2014" class="csl-entry" role="listitem">
+Legendre, Pierre. 2014. <span>‘Interpreting the Replacement and Richness Difference Components of Beta Diversity’</span>. <em>Global Ecology and Biogeography</em> 23 (11): 1324–34. <a href="https://doi.org/10.1111/geb.12207">https://doi.org/10.1111/geb.12207</a>.
+</div>
+<div id="ref-Marcon2014b" class="csl-entry" role="listitem">
+Marcon, Eric, and Bruno Hérault. 2015. <span>‘Decomposing Phylodiversity’</span>. <em>Methods in Ecology and Evolution</em> 6 (3): 333–39. <a href="https://doi.org/10.1111/2041-210X.12323">https://doi.org/10.1111/2041-210X.12323</a>.
+</div>
+<div id="ref-Marcon2012a" class="csl-entry" role="listitem">
+Marcon, Eric, Bruno Hérault, Christopher Baraloto, and Gabriel Lang. 2012. <span>‘The Decomposition of <span>Shannon</span>’s Entropy and a Confidence Interval for <span><em>Beta</em></span> Diversity’</span>. <em>Oikos</em> 121 (4): 516–22. <a href="https://doi.org/10.1111/j.1600-0706.2011.19267.x">https://doi.org/10.1111/j.1600-0706.2011.19267.x</a>.
+</div>
+<div id="ref-Marcon2014a" class="csl-entry" role="listitem">
+Marcon, Eric, Ivan Scotti, Bruno Hérault, Vivien Rossi, and Gabriel Lang. 2014. <span>‘Generalization of the Partitioning of <span>Shannon</span> Diversity’</span>. <em>Plos One</em> 9 (3): e90289. <a href="https://doi.org/10.1371/journal.pone.0090289">https://doi.org/10.1371/journal.pone.0090289</a>.
+</div>
+<div id="ref-Motomura1932" class="csl-entry" role="listitem">
+Motomura, I. 1932. <span>‘<span>On the statistical treatment of communities</span>’</span>. <em>Zoological Magazine</em> 44: 379–83.
+</div>
+<div id="ref-Oksanen2012" class="csl-entry" role="listitem">
+Oksanen, Jari, F. Guillaume Blanchet, Roeland Kindt, et al. 2012. <em><span class="nocase">vegan</span>: <span>Community</span> Ecology Package</em>.
+</div>
+<div id="ref-Patil1982" class="csl-entry" role="listitem">
+Patil, Ganapati P., and Charles Taillie. 1982. <span>‘Diversity as a Concept and Its Measurement’</span>. <em>Journal of the American Statistical Association</em> 77 (379): 548–61. <a href="https://doi.org/10.2307/2287709">https://doi.org/10.2307/2287709</a>.
+</div>
+<div id="ref-Preston1948" class="csl-entry" role="listitem">
+Preston, F. W. 1948. <span>‘The Commonness, and Rarity, of Species’</span>. <em>Ecology</em> 29 (3): 254–83. <a href="https://doi.org/10.2307/1930989">https://doi.org/10.2307/1930989</a>.
+</div>
+<div id="ref-Pueyo2007" class="csl-entry" role="listitem">
+Pueyo, Salvador, Fangliang He, and Tommaso Zillio. 2007. <span>‘The Maximum Entropy Formalism and the Idiosyncratic Theory of Biodiversity’</span>. <em>Ecology Letters</em> 10 (11): 1017–28. <a href="https://doi.org/10.1111/j.1461-0248.2007.01096.x">https://doi.org/10.1111/j.1461-0248.2007.01096.x</a>.
+</div>
+<div id="ref-R" class="csl-entry" role="listitem">
+R Core Team. 2026. <em>R: <span>A</span> Language and Environment for Statistical Computing</em>. R Foundation for Statistical Computing.
+</div>
+<div id="ref-Shannon1948" class="csl-entry" role="listitem">
+Shannon, Claude E. 1948. <span>‘A Mathematical Theory of Communication’</span>. <em>The Bell System Technical Journal</em> 27 (3): 379–423. <a href="https://doi.org/10.1002/j.1538-7305.1948.tb01338.x">https://doi.org/10.1002/j.1538-7305.1948.tb01338.x</a>.
+</div>
+<div id="ref-Tokeshi1990" class="csl-entry" role="listitem">
+Tokeshi, Mutsunori. 1990. <span>‘Niche Apportionment or Random Assortment: <span>Species</span> Abundance Patterns Revisited’</span>. <em>Journal of Animal Ecology</em> 59 (3): 1129–46. <a href="https://doi.org/10.2307/5036">https://doi.org/10.2307/5036</a>.
+</div>
+<div id="ref-Tokeshi1993" class="csl-entry" role="listitem">
+Tokeshi, Mutsunori. 1993. <span>‘Species Abundance Patterns and Community Structure’</span>. <em>Advances in Ecological Research</em> 24: 111–86. <a href="https://doi.org/10.1016/S0065-2504(08)60042-2">https://doi.org/10.1016/S0065-2504(08)60042-2</a>.
+</div>
+<div id="ref-Tothmeresz1995" class="csl-entry" role="listitem">
+Tothmeresz, Béla. 1995. <span>‘Comparison of Different Methods for Diversity Ordering’</span>. <em>Journal of Vegetation Science</em> 6 (2): 283–90. <a href="https://doi.org/10.2307/3236223">https://doi.org/10.2307/3236223</a>.
+</div>
+<div id="ref-Tsallis1988" class="csl-entry" role="listitem">
+Tsallis, Constantino. 1988. <span>‘Possible Generalization of <span>Boltzmann-Gibbs</span> Statistics’</span>. <em>Journal of Statistical Physics</em> 52 (1): 479–87. <a href="https://doi.org/10.1007/BF01016429">https://doi.org/10.1007/BF01016429</a>.
+</div>
+<div id="ref-Tsallis1994" class="csl-entry" role="listitem">
+Tsallis, Constantino. 1994. <span>‘What Are the Numbers That Experiments Provide?’</span> <em>Química Nova</em> 17 (6): 468–71.
+</div>
+<div id="ref-Volkov2003" class="csl-entry" role="listitem">
+Volkov, Igor, Jayanth R. Banavar, Stephen P. Hubbell, and Amos Maritan. 2003. <span>‘Neutral Theory and Relative Species Abundance in Ecology’</span>. <em>Nature</em> 424 (6952): 1035–37. <a href="https://doi.org/10.1038/nature01883">https://doi.org/10.1038/nature01883</a>.
+</div>
+<div id="ref-Wang2011" class="csl-entry" role="listitem">
+Wang, Ji-Ping. 2011. <span>‘<span>SPECIES</span>: <span>An R</span> Package for Species Richness Estimation’</span>. <em>Journal of Statistical Software</em> 40 (9): 1–15. <a href="https://doi.org/10.18637/jss.v040.i09">https://doi.org/10.18637/jss.v040.i09</a>.
+</div>
+<div id="ref-Whittaker1972" class="csl-entry" role="listitem">
+Whittaker, R. H. 1972. <span>‘Evolution and Measurement of Species Diversity’</span>. <em>Taxon</em> 21 (2/3): 213–51. <a href="https://doi.org/10.2307/1218190">https://doi.org/10.2307/1218190</a>.
+</div>
+<div id="ref-Williamson2005" class="csl-entry" role="listitem">
+Williamson, Mark, and Kevin J. Gaston. 2005. <span>‘The Lognormal Distribution Is Not an Appropriate Null Hypothesis for the Species-Abundance Distribution’</span>. <em>Journal of Animal Ecology</em> 74 (2001): 409–22. <a href="https://doi.org/10.1111/j.1365-2656.2005.00936.x">https://doi.org/10.1111/j.1365-2656.2005.00936.x</a>.
+</div>
+<div id="ref-Zhang2013a" class="csl-entry" role="listitem">
+Zhang, Zhiyi. 2013. <span>‘Asymptotic Normality of an Entropy Estimator with Exponentially Decaying Bias’</span>. <em>IEEE Transactions on Information Theory</em> 59 (1): 504–8. <a href="https://doi.org/10.1109/TIT.2012.2217393">https://doi.org/10.1109/TIT.2012.2217393</a>.
+</div>
+<div id="ref-Zhang2013" class="csl-entry" role="listitem">
+Zhang, Zhiyi, and Michael Grabchak. 2013. <span>‘Bias Adjustment for a Nonparametric Entropy Estimator’</span>. <em>Entropy</em> 15 (6): 1999–2011. <a href="https://doi.org/10.3390/e15061999">https://doi.org/10.3390/e15061999</a>.
+</div>
+<div id="ref-Zhang2014" class="csl-entry" role="listitem">
+Zhang, Zhiyi, and Michael Grabchak. 2016. <span>‘Entropic Representation and Estimation of Diversity Indices’</span>. <em>Journal of Nonparametric Statistics</em> 28 (3): 563–75. <a href="https://doi.org/10.1080/10485252.2016.1190357">https://doi.org/10.1080/10485252.2016.1190357</a>.
+</div>
+<div id="ref-Zhang2007" class="csl-entry" role="listitem">
+Zhang, Zhiyi, and Hongwei Huang. 2007. <span>‘Turing’s Formula Revisited’</span>. <em>Journal of Quantitative Linguistics</em> 14 (2-3): 222–41. <a href="https://doi.org/10.1080/09296170701514189">https://doi.org/10.1080/09296170701514189</a>.
+</div>
+<div id="ref-Zhang2010" class="csl-entry" role="listitem">
+Zhang, Zhiyi, and Jun Zhou. 2010. <span>‘Re-Parameterization of Multinomial Distributions and Diversity Indices’</span>. <em>Journal of Statistical Planning and Inference</em> 140 (7): 1731–38. <a href="https://doi.org/10.1016/j.jspi.2009.12.023">https://doi.org/10.1016/j.jspi.2009.12.023</a>.
+</div>
+</div></section></div></main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
