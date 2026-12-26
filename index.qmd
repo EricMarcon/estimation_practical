@@ -509,8 +509,8 @@ Sample sizes are between 200 and 5000 individuals to cover a range from obvious 
 ```{r}
 #| label: C_all
 ggtheme_set()
-# Compare estimated and actual sample coverages
-ggC <- function(probabilities, sizes) {
+# Fucntion to estimate coverage
+coverage_simulated <- function(probabilities, sizes) {
   prob <- as.numeric(probabilities)
   # Prepare the result matrix
   the_coverage <- matrix(0, nrow = length(sizes), ncol = 2)
@@ -529,20 +529,39 @@ ggC <- function(probabilities, sizes) {
       coverage(the_community, as_numeric = TRUE)
     )
   }
-  # Return a ggplot
+  # Return a tibble
   the_coverage %>% 
-    as_tibble() %>% 
+    as_tibble()
+}
+# Plot to compare estimated and actual sample coverages
+ggC <- function(coverage.matrix, slope, intercept) {
+  # Return a ggplot
+  coverage.matrix %>% 
     set_names(c("Real", "Estimated")) %>% 
     ggplot() +
     geom_point(aes(x = Real, y = Estimated)) +
-    geom_abline(slope = 1, intercept = 0, col = "red") +
+    geom_abline(slope = slope, intercept = intercept, col = "red") +
     labs(x = "Actual Sample Coverage", y = "Estimated Sample Coverage")
 }
 
+# Estimate coverage
+coverage_lnorm <- coverage_simulated(p_lnorm300, 200:5000)
+coverage_geom <- coverage_simulated(p_geom300, 200:5000)
+# Regression
+library("lmodel2")
+lm_lnorm <- lmodel2(V2 ~ V1, data = coverage_lnorm)
+lm_lnorm$regression.results %>% 
+  filter(Method == "MA") ->
+  lm_lnorm_results
+lm_geom <- lmodel2(V2 ~ V1, data = coverage_geom)
+lm_geom$regression.results %>% 
+  filter(Method == "MA") ->
+  lm_geom_results
+# Plot
 library("gridExtra")
 grid.arrange(
-  ggC(p_lnorm300, 200:5000)  + labs(tag = "a"),
-  ggC(p_geom300, 200:5000) + labs(tag = "b"), 
+  ggC(coverage_lnorm, lm_lnorm_results$Slope, lm_lnorm_results$Intercept)  + labs(tag = "a"),
+  ggC(coverage_geom, lm_geom_results$Slope, lm_geom_results$Intercept) + labs(tag = "b", y = NULL), 
   nrow = 1
 )
 ```
@@ -550,8 +569,8 @@ grid.arrange(
 Estimated *vs* real sample coverage of simulated samples of a log-normal (a) or geometric (b) distribution of 300 species.
 Sample sizes are between 200 and 5000 individuals.
 The line represents the fit of a model II (Major Axis method) linear regression.
-a) log-normal distribution: The estimated sample coverage is <!--# variable values --> 0.991 times the real one plus 0.009, with an $R^2$ value around 94%.
-b) Geometric distribution: The estimated sample coverage is 1.046 times the real one minus 0.046, with an $R^2$ value around 69%.
+a) log-normal distribution: The estimated sample coverage is `r format(lm_lnorm_results$Slope, digits = 3)` times the real one plus `r format(lm_lnorm_results$Intercept, digits = 2)`, with an $R^2$ value around `r round(lm_lnorm$rsquare * 100)`%.
+b) Geometric distribution: The estimated sample coverage is `r format(lm_geom_results$Slope, digits = 2)` times the real one minus `r format(lm_geom_results$Intercept, digits = 2)`, with an $R^2$ value around `r round(lm_geom$rsquare * 100)`%.
 :::
 
 Performances of the estimator of sample coverage are evaluated first.
@@ -688,7 +707,7 @@ ggRMSE("p_lnorm300", legend.position = "right") %>%
   
 grid.arrange(
   gg_p_lnorm300 + labs(tag = "a"),
-  gg_p_geom300 + labs(tag = "b"), 
+  gg_p_geom300 + labs(tag = "b", y = NULL), 
   gg_legend,
   nrow = 1
 )
@@ -880,7 +899,7 @@ paracou_jack3 <- round(paracou_jack$diversity)
 
 grid.arrange(
   gg_BCI  + labs(tag = "a"),
-  gg_paracou + labs(tag = "b"), 
+  gg_paracou + labs(tag = "b", y = NULL), 
   nrow = 1
 )
 ```
