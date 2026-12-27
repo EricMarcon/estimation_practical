@@ -213,22 +213,23 @@ window.Quarto = {
 \]</span></p>
 <section id="sample-coverage" class="level2" data-number="2.1">
 <h2 data-number="2.1" class="anchored" data-anchor-id="sample-coverage"><span class="header-section-number">2.1</span> Sample coverage</h2>
-<p>The sample coverage <span class="citation" data-cites="Good1953">(<a href="#ref-Good1953" role="doc-biblioref">Good 1953</a>)</span> is the probability for an individual in the community to belong to a species observed in the sample. It equals the sums of the probabilities of the observed species. It is an essential tool for diversity estimation because it is included in some estimators, e.g. <span class="citation" data-cites="Chao2003">Chao and Shen (<a href="#ref-Chao2003" role="doc-biblioref">2003</a>)</span>, and it allows the evaluation of the completeness of the sampling <span class="citation" data-cites="Chao2012b">(<a href="#ref-Chao2012b" role="doc-biblioref">Chao and Jost 2012</a>)</span>. Its estimator given by Good is:</p>
+<p>The sample coverage <span class="citation" data-cites="Good1953">(<a href="#ref-Good1953" role="doc-biblioref">Good 1953</a>)</span> is the probability for an individual in the community to belong to a species observed in the sample. It equals the sums of the probabilities of the observed species. It is an essential tool for diversity estimation because it is included in some estimators, e.g. <span class="citation" data-cites="Chao2003">Chao and Shen (<a href="#ref-Chao2003" role="doc-biblioref">2003</a>)</span>, and it allows the evaluation of the completeness of the sampling <span class="citation" data-cites="Chao2012b">(<a href="#ref-Chao2012b" role="doc-biblioref">Chao and Jost 2012</a>)</span>. Its estimator given by Good is</p>
 <p><span id="eq-C_Good"><span class="math display">\[
-    \hat{C} = 1-\frac{{s}^{(n)}_{1}}{n}
+    \hat{C} = 1-\frac{{s}^{(n)}_{1}}{n}.
 \tag{4}\]</span></span></p>
-<p>It is biased <span class="citation" data-cites="Zhang2007">(<a href="#ref-Zhang2007" role="doc-biblioref">Zhang and Huang 2007</a>)</span>, because:</p>
+<p>It is biased <span class="citation" data-cites="Zhang2007">(<a href="#ref-Zhang2007" role="doc-biblioref">Zhang and Huang 2007</a>)</span>, because</p>
 <p><span id="eq-C_bias"><span class="math display">\[
-  C = 1-\frac{{\mathbb E}({S}^{(n)}_{1}) - \pi_1}{n}
+  C = 1-\frac{{\mathbb E}({S}^{(n)}_{1}) - \pi_1}{n}.
 \tag{5}\]</span></span></p>
 <p>Good’s estimator neglects the term <span class="math inline">\(\pi_1\)</span>, the sum of the probabilities of singletons. It was built from Turing’s frequency formula relating the average probability of species observed <span class="math inline">\(\nu\)</span> times to the number of species observed <span class="math inline">\(\nu+1\)</span> and <span class="math inline">\(\nu\)</span> times. This formula was improved by Chao <em>et al.</em> <span class="citation" data-cites="Chao2010a Chiu2014a">(<a href="#ref-Chao2010a" role="doc-biblioref">Chao and Shen 2010</a>; <a href="#ref-Chiu2014a" role="doc-biblioref">Chiu et al. 2014</a>)</span> to estimate <span class="math inline">\(\pi_1\)</span>. Estimating the number of species by the <em>Chao1</em> estimator <span class="citation" data-cites="Chao1984">(<a href="#ref-Chao1984" role="doc-biblioref">Chao 1984</a>)</span>, <span class="citation" data-cites="Chao2010a">Chao and Shen (<a href="#ref-Chao2010a" role="doc-biblioref">2010</a>)</span> obtained an improved estimator of the sample coverage:</p>
 <p><span id="eq-C_Chao"><span class="math display">\[
-    \hat{C} = 1-\frac{{s}^{(n)}_{1}}{n}\left[\frac{\left(n-1\right){s}^{(n)}_{1}}{\left(n-1\right){s}^{(n)}_{1}+2{s}^{(n)}_{2}{}}\right]
+  \hat{C} = 1-\frac{{s}^{(n)}_{1}}{n}
+    \left[\frac{\left(n-1\right){s}^{(n)}_{1}}{\left(n-1\right){s}^{(n)}_{1}+2{s}^{(n)}_{2}{}}\right].
 \tag{6}\]</span></span></p>
 <p>This estimator was further used by <span class="citation" data-cites="Chao2015">Chao and Jost (<a href="#ref-Chao2015" role="doc-biblioref">2015</a>)</span> to derive an estimator of entropy (see below).</p>
 <p>An almost unbiased estimator was derived using the information provided by the whole distribution <span class="citation" data-cites="Chao1988 Zhang2007">(<a href="#ref-Chao1988" role="doc-biblioref">Chao et al. 1988</a>; <a href="#ref-Zhang2007" role="doc-biblioref">Zhang and Huang 2007</a>)</span>:</p>
 <p><span id="eq-C_Zhang"><span class="math display">\[
-  \hat{C}=1-\sum_{\nu=1}^{n}{\left(-1\right)}^{\nu+1}{\binom{n}{\nu}}^{-1}{s}^{(n)}_{\nu}
+  \hat{C}=1-\sum_{\nu=1}^{n}{\left(-1\right)}^{\nu+1}{\binom{n}{\nu}}^{-1}{s}^{(n)}_{\nu}.
 \tag{7}\]</span></span></p>
 <p>It is used in this paper.</p>
 </section>
@@ -243,7 +244,7 @@ window.Quarto = {
 <p>Progress was made in estimating the actual distribution of the probability of species by fitting a model of their distribution to the data. The distribution of the unobserved species can be included if their number is estimated and a distribution form is chosen. <span class="citation" data-cites="Chao2014c">Chao et al. (<a href="#ref-Chao2014c" role="doc-biblioref">2015</a>)</span> used a two-parameter model based on the estimation of the generalized sample coverage (not detailed here), estimated the total richness with the <em>Chao1</em> estimator and modeled the unobserved species as a geometric distribution to unveil the complete rank-abundance distribution of an observed community. They applied the plug-in estimator to this distribution to obtain what will be called the <em>Chao-unveiled</em> estimator here.</p>
 <p>The <em>Chao1</em> estimator was built according to the same theoretical approach as that of the unveiled rank-abundance distribution. It is a lower-bound estimator of the number of species. It has been improved by <span class="citation" data-cites="Chiu2014a">Chiu et al. (<a href="#ref-Chiu2014a" role="doc-biblioref">2014</a>)</span> who slightly reduced its negative bias with the <em>iChao1</em> estimator, integrating species represented by 3 and 4 individuals. The <em>iChao-unveiled</em> estimator will be defined here as a variation on the <em>Chao-unveiled</em> estimator, where richness is estimated by the <em>iChao1</em> estimator.</p>
 <p>The <em>jackknife</em> estimator <span class="citation" data-cites="Burnham1979">(<a href="#ref-Burnham1979" role="doc-biblioref">Burnham and Overton 1979</a>)</span> has shown good performances to estimate richness when the sampling effort is too low for the <em>Chao1</em> estimator to perform well <span class="citation" data-cites="Brose2003">(<a href="#ref-Brose2003" role="doc-biblioref">Brose et al. 2003</a>)</span> even though it actually lacks theoretical support <span class="citation" data-cites="Cormack1989">(<a href="#ref-Cormack1989" role="doc-biblioref">Cormack 1989</a>)</span>. Estimating species richness with the <em>jackknife</em> estimator, whose order is selected according to the data, defines the <em>jackknife-unveiled</em> estimator. Using the <em>jackknife</em> estimator to unveil the tail of the abundance distribution was not the intention of <span class="citation" data-cites="Chao2014c">Chao et al. (<a href="#ref-Chao2014c" role="doc-biblioref">2015</a>)</span> because it is not consistent with their theoretical framework. It must be seen here as a merely empirical tool.</p>
-<p>The second method relies on the <span class="citation" data-cites="Horvitz1952">Horvitz and Thompson (<a href="#ref-Horvitz1952" role="doc-biblioref">1952</a>)</span> estimator of the weighted sum of a function of its elements <span class="math inline">\({x_1, x_2, ..., x_S}\)</span>, say <span class="math inline">\(\sum_{s}{p_s f(x_s)}\)</span> when some of them are not observed. An unbiased estimator of the sum is obtained when each term is divided by its probability to be observed <span class="math inline">\(1-(1-p_s)^n\)</span>. <span class="citation" data-cites="Chao2003">Chao and Shen (<a href="#ref-Chao2003" role="doc-biblioref">2003</a>)</span> proposed to combine it with the estimator of the sample coverage: conditionally to the set of observed species, an unbiased estimator <span class="citation" data-cites="Ashbridge2000">(<a href="#ref-Ashbridge2000" role="doc-biblioref">Ashbridge and Goudie 2000</a>)</span> of <span class="math inline">\(p_s\)</span> is <span class="math inline">\(\tilde{p}_s = \hat{C} \hat{p}_s\)</span>. Chao and Shen estimated the Shannon entropy this way, and the method was straightforwardly extended to HCDT entropy <span class="citation" data-cites="Marcon2014a">(<a href="#ref-Marcon2014a" role="doc-biblioref">Marcon et al. 2014</a>)</span>:</p>
+<p>The second method relies on the <span class="citation" data-cites="Horvitz1952">Horvitz and Thompson (<a href="#ref-Horvitz1952" role="doc-biblioref">1952</a>)</span> estimator of the weighted sum of a function of its elements <span class="math inline">\({x_1, x_2, ..., x_S}\)</span>, say <span class="math inline">\(\sum_{s}{p_s f(x_s)}\)</span> when some of them are not observed. An unbiased estimator of the sum is obtained when each term is divided by its probability to be observed <span class="math inline">\(1-(1-p_s)^n\)</span>. <span class="citation" data-cites="Chao2003">Chao and Shen (<a href="#ref-Chao2003" role="doc-biblioref">2003</a>)</span> proposed to combine it with the estimator of the sample coverage: conditionally to the set of observed species, an unbiased estimator <span class="citation" data-cites="Ashbridge2000">(<a href="#ref-Ashbridge2000" role="doc-biblioref">Ashbridge and Goudie 2000</a>)</span> of <span class="math inline">\(p_s\)</span> is <span class="math inline">\(\tilde{p}_s = \hat{C} \hat{p}_s\)</span>. Chao and Shen estimated the Shannon entropy this way, and the method was straightforwardly extended to HCDT entropy <span class="citation" data-cites="Marcon2014a">(<a href="#ref-Marcon2014a" role="doc-biblioref">Marcon et al. 2014</a>)</span>.</p>
 <p><span id="eq-H_ChaoShen"><span class="math display">\[
   ^{q}{\tilde{H}} =
   \sum_{s}{
@@ -265,7 +266,7 @@ window.Quarto = {
 <p>The estimator of <span class="math inline">\({p_s^q}\)</span> is simply <span class="math inline">\(\tilde{p}^{q}_{s} = \tilde{n}^{q}_{s}/n^q\)</span>. It is plugged into the formula of entropy to obtain the <em>Grassberger</em> estimator:</p>
 <p><span id="eq-Grassberger"><span class="math display">\[
   ^{q}{\tilde{H}}
-  = \frac{1-\sum_{s}{\tilde{p}^{q}_{s}}}{q-1}
+  = \frac{1-\sum_{s}{\tilde{p}^{q}_{s}}}{q-1}.
 \tag{11}\]</span></span></p>
 <p>The last method has been the subject of an important literature whose review can be found in <span class="citation" data-cites="Chao2013">Chao et al. (<a href="#ref-Chao2013" role="doc-biblioref">2013</a>)</span>, Appendix A. It relies on the estimation of <span class="math inline">\(h_q=\sum_{s}{p_s^q}\)</span>. <span class="math inline">\(h_q\)</span> can be written as</p>
 <p><span id="eq-h_q"><span class="math display">\[
@@ -274,9 +275,9 @@ window.Quarto = {
 <p>where <span class="math inline">\(\zeta_r\)</span> is the generalized Simpson entropy <span class="math inline">\(\sum_{s}{p_s(1-p_s)^r}\)</span> defined by <span class="citation" data-cites="Zhang2010">Zhang and Zhou (<a href="#ref-Zhang2010" role="doc-biblioref">2010</a>)</span> and studied by <span class="citation" data-cites="Grabchak2016">Grabchak et al. (<a href="#ref-Grabchak2016" role="doc-biblioref">2017</a>)</span>. The first <span class="math inline">\(n\)</span> elements of the sum, denoted <span class="math inline">\(\tilde{h}_{q}\)</span>, can be estimated with no bias <span class="citation" data-cites="Zhang2014">(<a href="#ref-Zhang2014" role="doc-biblioref">Zhang and Grabchak 2016</a>)</span> by</p>
 <p><span id="eq-h_q-est"><span class="math display">\[
   \tilde{h}_{q} = \sum_{s=1}^{S}{{\hat{p}}_{s}
-      \sum_{v=1}^{n-n_s}{\left[
-        \prod_{i=1}^{v}{\frac{i-q}{i} \prod_{j=1}^{v}{\left( 1-\frac{n_s-1}{n-j}\right) }}
-        \right] }}.
+    \sum_{v=1}^{n-n_s}{\left[
+      \prod_{i=1}^{v}{\frac{i-q}{i} \prod_{j=1}^{v}{\left( 1-\frac{n_s-1}{n-j}\right) }}
+    \right] }}.
 \tag{13}\]</span></span></p>
 <p><span class="citation" data-cites="Zhang2013a">Zhang (<a href="#ref-Zhang2013a" role="doc-biblioref">2013</a>)</span> shows that the bias due to ignoring the remaining terms is asymptotically normal and decays exponentially fast. We’ll call the <em>Zhang-Grabchak</em> estimator the one based on <span class="math inline">\(\tilde{h}_{q}\)</span>:</p>
 <p><span id="eq-Zhang2014"><span class="math display">\[
@@ -300,7 +301,8 @@ window.Quarto = {
 <p>Two methods allow the evaluation of confidence intervals: asymptotic, closed forms are available for some estimators, or bootstrapping is required in the general case.</p>
 <p><span class="citation" data-cites="Esty1983">Esty (<a href="#ref-Esty1983" role="doc-biblioref">1983</a>)</span>, completed by <span class="citation" data-cites="Zhang2007">Zhang and Huang (<a href="#ref-Zhang2007" role="doc-biblioref">2007</a>)</span>, showed that the estimator of sample coverage (<a href="#eq-C_Zhang" class="quarto-xref">Equation&nbsp;7</a>) is asymptotically normal with the following confidence interval:</p>
 <p><span id="eq-C_CI"><span class="math display">\[
-    C=\hat{C}\pm t^{(n)}_{1-\alpha/2} \frac{\sqrt{{s}^{(n)}_{1}\left(1-\frac{{s}^{(n)}_{1}}{n}\right)+2{s}^{(n)}_{2}}}{n}
+  C=\hat{C}\pm t^{(n)}_{1-\alpha/2}
+    \frac{\sqrt{{s}^{(n)}_{1}\left(1-\frac{{s}^{(n)}_{1}}{n}\right)+2{s}^{(n)}_{2}}}{n}.
 \tag{16}\]</span></span></p>
 <p>Where <span class="math inline">\(t^{(n)}_{1-\alpha/2}\)</span> is the quantile of a Student distribution with <span class="math inline">\(n\)</span> degrees of freedom at the risk threshold <span class="math inline">\(\alpha\)</span>, here 1.96 for all sample sizes and <span class="math inline">\(\alpha=5\%\)</span>.</p>
 <p>The Zhang-Grabchak estimator is also asymptotically normal and comes with an asymptotic confidence interval <span class="citation" data-cites="Zhang2014">(<a href="#ref-Zhang2014" role="doc-biblioref">Zhang and Grabchak 2016</a>)</span> implemented in the <em>EntropyEstimation</em> package <span class="citation" data-cites="Cao2014">(<a href="#ref-Cao2014" role="doc-biblioref">Cao and Grabchak 2014</a>)</span>.</p>
@@ -336,7 +338,7 @@ window.Quarto = {
 <p></p>
 </div>
 <figcaption class="quarto-float-caption-margin quarto-float-caption quarto-float-fig margin-caption" id="fig-whittaker-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1: Rank-Abundance curves of 300 species following a log-normal (blue, top curve) or a geometric distribution (red, straight line)
+Figure&nbsp;1: Rank-Abundance curves of 300 species following a log-normal (blue, top curve) or a geometric distribution (red, straight line).
 </figcaption>
 </figure>
 </div>
