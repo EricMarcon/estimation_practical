@@ -224,16 +224,16 @@ $$
 The sample coverage [@Good1953] is the probability for an individual in the community to belong to a species observed in the sample.
 It equals the sums of the probabilities of the observed species.
 It is an essential tool for diversity estimation because it is included in some estimators, e.g. @Chao2003, and it allows the evaluation of the completeness of the sampling [@Chao2012b].
-Its estimator given by Good is:
+Its estimator given by Good is
 
 $$
-    \hat{C} = 1-\frac{{s}^{(n)}_{1}}{n}
+    \hat{C} = 1-\frac{{s}^{(n)}_{1}}{n}.
 $$ {#eq-C_Good}
 
-It is biased [@Zhang2007], because:
+It is biased [@Zhang2007], because
 
 $$
-  C = 1-\frac{{\mathbb E}({S}^{(n)}_{1}) - \pi_1}{n}
+  C = 1-\frac{{\mathbb E}({S}^{(n)}_{1}) - \pi_1}{n}.
 $$ {#eq-C_bias}
 
 Good's estimator neglects the term $\pi_1$, the sum of the probabilities of singletons.
@@ -242,7 +242,8 @@ This formula was improved by Chao *et al.* [@Chao2010a; @Chiu2014a] to estimate 
 Estimating the number of species by the *Chao1* estimator [@Chao1984], @Chao2010a obtained an improved estimator of the sample coverage:
 
 $$ 
-    \hat{C} = 1-\frac{{s}^{(n)}_{1}}{n}\left[\frac{\left(n-1\right){s}^{(n)}_{1}}{\left(n-1\right){s}^{(n)}_{1}+2{s}^{(n)}_{2}{}}\right]
+  \hat{C} = 1-\frac{{s}^{(n)}_{1}}{n}
+    \left[\frac{\left(n-1\right){s}^{(n)}_{1}}{\left(n-1\right){s}^{(n)}_{1}+2{s}^{(n)}_{2}{}}\right].
 $$ {#eq-C_Chao}
 
 This estimator was further used by @Chao2015 to derive an estimator of entropy (see below).
@@ -250,7 +251,7 @@ This estimator was further used by @Chao2015 to derive an estimator of entropy (
 An almost unbiased estimator was derived using the information provided by the whole distribution [@Chao1988; @Zhang2007]:
 
 $$
-  \hat{C}=1-\sum_{\nu=1}^{n}{\left(-1\right)}^{\nu+1}{\binom{n}{\nu}}^{-1}{s}^{(n)}_{\nu}
+  \hat{C}=1-\sum_{\nu=1}^{n}{\left(-1\right)}^{\nu+1}{\binom{n}{\nu}}^{-1}{s}^{(n)}_{\nu}.
 $$ {#eq-C_Zhang}
 
 It is used in this paper.
@@ -286,7 +287,7 @@ It must be seen here as a merely empirical tool.
 The second method relies on the @Horvitz1952 estimator of the weighted sum of a function of its elements ${x_1, x_2, ..., x_S}$, say $\sum_{s}{p_s f(x_s)}$ when some of them are not observed.
 An unbiased estimator of the sum is obtained when each term is divided by its probability to be observed $1-(1-p_s)^n$.
 @Chao2003 proposed to combine it with the estimator of the sample coverage: conditionally to the set of observed species, an unbiased estimator [@Ashbridge2000] of $p_s$ is $\tilde{p}_s = \hat{C} \hat{p}_s$.
-Chao and Shen estimated the Shannon entropy this way, and the method was straightforwardly extended to HCDT entropy [@Marcon2014a]:
+Chao and Shen estimated the Shannon entropy this way, and the method was straightforwardly extended to HCDT entropy [@Marcon2014a].
 
 $$
   ^{q}{\tilde{H}} =
@@ -319,7 +320,7 @@ It is plugged into the formula of entropy to obtain the *Grassberger* estimator:
 
 $$
   ^{q}{\tilde{H}}
-  = \frac{1-\sum_{s}{\tilde{p}^{q}_{s}}}{q-1}
+  = \frac{1-\sum_{s}{\tilde{p}^{q}_{s}}}{q-1}.
 $$ {#eq-Grassberger}
 
 The last method has been the subject of an important literature whose review can be found in @Chao2013, Appendix A. It relies on the estimation of $h_q=\sum_{s}{p_s^q}$.
@@ -334,9 +335,9 @@ The first $n$ elements of the sum, denoted $\tilde{h}_{q}$, can be estimated wit
 
 $$
   \tilde{h}_{q} = \sum_{s=1}^{S}{{\hat{p}}_{s}
-      \sum_{v=1}^{n-n_s}{\left[ 
-        \prod_{i=1}^{v}{\frac{i-q}{i} \prod_{j=1}^{v}{\left( 1-\frac{n_s-1}{n-j}\right) }} 
-        \right] }}.
+    \sum_{v=1}^{n-n_s}{\left[ 
+      \prod_{i=1}^{v}{\frac{i-q}{i} \prod_{j=1}^{v}{\left( 1-\frac{n_s-1}{n-j}\right) }} 
+    \right] }}.
 $$ {#eq-h_q-est}
 
 @Zhang2013a shows that the bias due to ignoring the remaining terms is asymptotically normal and decays exponentially fast.
@@ -374,7 +375,8 @@ Two methods allow the evaluation of confidence intervals: asymptotic, closed for
 @Esty1983, completed by @Zhang2007, showed that the estimator of sample coverage (@eq-C_Zhang) is asymptotically normal with the following confidence interval:
 
 $$
-    C=\hat{C}\pm t^{(n)}_{1-\alpha/2} \frac{\sqrt{{s}^{(n)}_{1}\left(1-\frac{{s}^{(n)}_{1}}{n}\right)+2{s}^{(n)}_{2}}}{n} 
+  C=\hat{C}\pm t^{(n)}_{1-\alpha/2}
+    \frac{\sqrt{{s}^{(n)}_{1}\left(1-\frac{{s}^{(n)}_{1}}{n}\right)+2{s}^{(n)}_{2}}}{n}.
 $$ {#eq-C_CI}
 
 Where $t^{(n)}_{1-\alpha/2}$ is the quantile of a Student distribution with $n$ degrees of freedom at the risk threshold $\alpha$, here 1.96 for all sample sizes and $\alpha=5\%$.
@@ -483,7 +485,7 @@ bind_rows(p_geom300, p_lnorm300) %>%
   theme(legend.position = "none")
 ```
 
-Rank-Abundance curves of 300 species following a log-normal (blue, top curve) or a geometric distribution (red, straight line)
+Rank-Abundance curves of 300 species following a log-normal (blue, top curve) or a geometric distribution (red, straight line).
 :::
 
 Artificial communities following those distributions are generated.
