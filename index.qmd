@@ -427,7 +427,7 @@ estimators <- c(
 orders <- c(
   seq(from = 0, to = 0.1, by = 0.025), 
   0.15, 
-  seq(from = 0.2, to = 1, by = 0.1)
+  seq(from = 0.2, to = 2, by = 0.1)
 )
 n_simulations <- 100#0
 alpha <- 0.05
@@ -716,7 +716,6 @@ grid.arrange(
 Estimated relative RMSE of the estimators of diversity based on `r n_simulations` samples of `r sample_size` individuals of each typical distribution: log-normal (a) and geometric (b) of 300 species.
 The RMSE is normalized by the actual diversity.
 It is quite high for low orders of diversity, especially for the geometric distribution.
-Values of $q$ over 1 are not shown because all estimators perform similarly well.
 The legend lists the estimators in the increasing order of RMSE for $q>0.1$, where the estimator with the lowest RMSE is the jackknife-unveiled one, closely followed by the iChao-unveiled and Chao-Jost.<!--# Double check --> Close to $q=0$, the jackknife-unveiled estimator has a higher variance making it the least reliable estimator.
 :::
 
