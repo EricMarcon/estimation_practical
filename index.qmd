@@ -79,7 +79,6 @@ packages_required <- c(
   "cowplot",
   "divent", 
   "doFuture",
-  "gridExtra", 
   "lmodel2",
   "progressr",
   "tidyverse",
@@ -414,7 +413,6 @@ The correct process consists of evaluating entropy with its confidence interval 
 #| label: parameters
 distributions <- c("lnorm", "geom")
 richnesses <- 300
-sample_sizes <- c(1000, 5000)
 estimators <- c(
   "UnveilJ", 
   "UnveiliC", 
@@ -431,7 +429,7 @@ orders <- c(
   0.15, 
   seq(from = 0.2, to = 2, by = 0.1)
 )
-n_simulations <- 10#00
+n_simulations <- 100#0
 alpha <- 0.05
 # log-normal distributions: sd similar to BCI
 sd_lnorm  <- 1.8
@@ -560,8 +558,8 @@ lm_geom$regression.results %>%
   filter(Method == "MA") ->
   lm_geom_results
 # Plot
-library("gridExtra")
-grid.arrange(
+library("cowplot")
+plot_grid(
   ggC(coverage_lnorm, lm_lnorm_results$Slope, lm_lnorm_results$Intercept)  + labs(tag = "a"),
   ggC(coverage_geom, lm_geom_results$Slope, lm_geom_results$Intercept) + labs(tag = "b", y = NULL), 
   nrow = 1
@@ -611,23 +609,25 @@ ls() %>%
   subset(str_starts(., "p_")) ->
   distribution_probs
 
+# Sample sizes
+sample_sizes <- c(1000, 5000)
+
 # Prepare the output of the loop
 RMSE <- array(
   0, 
   dim = c(
     length(distribution_probs),
+    length(sample_sizes),
     length(estimators),
     length(orders)
   ),
   dimnames = list(
     Distribution = distribution_probs,
+    Size = sample_sizes,
     Estimator = estimators,
     Order = orders
   )
 )
-
-# Sample size
-sample_size <- 1000
 
 for (distribution_prob in distribution_probs) {
   # Pick a probability distribution
@@ -635,7 +635,6 @@ for (distribution_prob in distribution_probs) {
     as.name() %>% 
     eval() ->
     the_probability
-  
   # Calculate real diversity
   the_probability %>% 
     profile_hill(
@@ -644,41 +643,41 @@ for (distribution_prob in distribution_probs) {
       as_numeric = TRUE
     ) -> 
     the_diversity 
-    
-  # Create a metacommunity made of simulated communities
-  the_probability %>% 
-    as.numeric() %>% 
-    rcommunity(
-      n = n_simulations,
-      size = sample_size,
-      prob = .
-    ) ->
-    the_communities
-
-  for (estimator in estimators) {
-    # Run the simulations according to the plan
-    profile.matrix <- profile_hill(
-      the_communities,
-      orders = orders,
-      estimator = estimator,
-      as_numeric = TRUE
-    )
-    # Statistics
-    profile_mean <- rowMeans(profile.matrix[, -1])
-    profile_var <- apply(
-      profile.matrix[, -1],
-      MARGIN = 1,
-      FUN = var
-    )
-    profile_rmse <- sqrt(
-      (profile_mean - the_diversity[, 2])^2 + profile_var
-    ) / the_diversity[, 2]
-   
-    # Save RMSE
-    RMSE[
-      which(distribution_probs == distribution_prob),
-      which(estimators == estimator),
-    ] <- profile_rmse
+  for (sample_size in sample_sizes) {
+    # Create a metacommunity made of simulated communities
+    the_probability %>% 
+      as.numeric() %>% 
+      rcommunity(
+        n = n_simulations,
+        size = sample_size,
+        prob = .
+      ) ->
+      the_communities
+    for (estimator in estimators) {
+      # Estimate diversity
+      profile.matrix <- profile_hill(
+        the_communities,
+        orders = orders,
+        estimator = estimator,
+        as_numeric = TRUE
+      )
+      # Statistics
+      profile_mean <- rowMeans(profile.matrix[, -1])
+      profile_var <- apply(
+        profile.matrix[, -1],
+        MARGIN = 1,
+        FUN = var
+      )
+      profile_rmse <- sqrt(
+        (profile_mean - the_diversity[, 2])^2 + profile_var
+      ) / the_diversity[, 2]
+      # Save RMSE
+      RMSE[
+        which(distribution_probs == distribution_prob),
+        which(sample_size == sample_sizes),
+        which(estimators == estimator),
+      ] <- profile_rmse
+    }
   }
 }
 
@@ -686,39 +685,59 @@ for (distribution_prob in distribution_probs) {
 RMSE %>% 
   as.data.frame.table(responseName = "RMSE") %>% 
   as_tibble() %>% 
-  mutate(Order = as.numeric(levels(Order))[Order]) ->
+  mutate(
+    Order = as.numeric(levels(Order))[Order],
+    Size = as.numeric(levels(Size))[Size]
+  ) ->
   RMSE.tibble
 
 # Plots
-ggRMSE <- function(distribution_prob, legend.position = "none") {
+ggRMSE <- function(
+    distribution_prob,
+    size,
+    legend.position = "none"
+  ) {
   RMSE.tibble %>% 
-    dplyr::filter(Distribution == distribution_prob) %>% 
+    dplyr::filter(
+      Distribution == distribution_prob,
+      Size == size
+    ) %>% 
     ggplot() +
     geom_line(aes(x = Order, y = RMSE, color = Estimator, lty = Estimator)) +
     theme(legend.position = legend.position)
 }
 
 # Prepare the plots
-gg_p_lnorm300 <- ggRMSE("p_lnorm300")
-gg_p_geom300 <- ggRMSE("p_geom300")
+gg_p_lnorm300_1000 <- ggRMSE("p_lnorm300", 1000)
+gg_p_lnorm300_5000 <- ggRMSE("p_lnorm300", 5000)
+gg_p_geom300_1000 <- ggRMSE("p_geom300", 1000)
+gg_p_geom300_5000 <- ggRMSE("p_geom300", 5000)
 # Get the legend from a plot with a legend
-library("cowplot")
-ggRMSE("p_lnorm300", legend.position = "right") %>% 
+ggRMSE("p_lnorm300", 1000, legend.position = "right") %>% 
   get_legend() ->
   gg_legend
-  
-grid.arrange(
-  gg_p_lnorm300 + labs(tag = "a"),
-  gg_p_geom300 + labs(tag = "b", y = NULL), 
+# Prepare subplots a to d
+the_profiles <- plot_grid(
+  gg_p_lnorm300_1000 + labs(tag = "a"),
+  gg_p_geom300_1000 + labs(tag = "b", y = NULL), 
+  gg_p_lnorm300_5000 + labs(tag = "c"),
+  gg_p_geom300_5000 + labs(tag = "d", y = NULL), 
+  ncol = 2,
+  nrow = 2
+)
+# Add the legend
+plot_grid(
+  the_profiles,
   gg_legend,
-  nrow = 1
+  ncol = 2,
+  rel_widths = c(3, 1)
 )
 ```
 
-Estimated relative RMSE of the estimators of diversity based on `r n_simulations` samples of `r sample_size` individuals of each typical distribution: log-normal (a) and geometric (b) of 300 species.
+Estimated relative RMSE of the estimators of diversity based on `r n_simulations` samples of `r sample_size[1]` (top) or `r sample_size[2]` (bottom) individuals of each typical distribution: log-normal (left) and geometric (right) of 300 species.
 The RMSE is normalized by the actual diversity.
-It is quite high for low orders of diversity, especially for the geometric distribution.
-The legend lists the estimators in the increasing order of RMSE for $q>0.1$, where the estimator with the lowest RMSE is the jackknife-unveiled one, closely followed by the iChao-unveiled and Chao-Jost.<!--# Double check --> Close to $q=0$, the jackknife-unveiled estimator has a higher variance making it the least reliable estimator.
+It is quite high for low orders of diversity, especially for the geometric distribution, for which increasing the sample size is not very efficient (compare b to d).
+The legend lists the estimators in the increasing order of RMSE, where the estimator with the lowest RMSE is the jackknife-unveiled, closely followed by the iChao-unveiled and Chao-Jost.<!--# Double check -->.
 :::
 
 The discussion will focus on the best two estimators: Chao-Jost and jackknife-unveiled, ignoring the iChao-unveiled estimator which takes place between them but is too similar to the jackknife-unveiled to bring decisive arguments for the discussion.
@@ -898,7 +917,7 @@ paracou_jack <- div_richness(paracou_6_abd[1, ], estimator = "jackknife")
 paracou_jack_order <- substr(paracou_jack$estimator, start = 11, stop = 11)
 paracou_jack3 <- round(paracou_jack$diversity)
 
-grid.arrange(
+plot_grid(
   gg_BCI  + labs(tag = "a"),
   gg_paracou + labs(tag = "b", y = NULL), 
   nrow = 1
