@@ -878,6 +878,8 @@ BCI %>%
   colSums() %>% 
   profile_hill(
     orders = orders,
+    # Set the jackknife order according to the data
+    jack_max = 1,
     n_simulations = n_simulations
   ) %>% 
   autoplot() +
@@ -887,6 +889,7 @@ paracou_6_abd %>%
   dplyr::filter(site == "subplot_1") %>% 
   profile_hill(
     orders = orders,
+    jack_max = 3,
     n_simulations = n_simulations
   ) ->
   paracou_6_profile
