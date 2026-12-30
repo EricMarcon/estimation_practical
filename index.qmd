@@ -236,10 +236,10 @@ $$
   C = 1-\frac{{\mathbb E}({S}^{(n)}_{1}) - \pi_1}{n}.
 $$ {#eq-C_bias}
 
-Good's estimator neglects the term $\pi_1$, the sum of the probabilities of singletons.
+Good's estimator neglects the term $\pi_1$, the sum of the probabilities of species observed once, called *singletons*.
 It was built from Turing's frequency formula relating the average probability of species observed $\nu$ times to the number of species observed $\nu+1$ and $\nu$ times.
 This formula was improved by Chao *et al.* [@Chao2010a; @Chiu2014a] to estimate $\pi_1$.
-Estimating the number of species by the *Chao1* estimator [@Chao1984], @Chao2010a obtained an improved estimator of the sample coverage:
+Estimating the number of species by the *Chao1* estimator [@Chao1984], @Chao2010a obtained an improved estimator of the sample coverage that takes into account species observed twice, called *doubletons*:
 
 $$ 
   \hat{C} = 1-\frac{{s}^{(n)}_{1}}{n}
@@ -414,7 +414,7 @@ The correct process consists of evaluating entropy with its confidence interval 
 #| label: parameters
 distributions <- c("lnorm", "geom")
 richnesses <- 300
-sample_sizes <- 1000
+sample_sizes <- c(1000, 5000)
 estimators <- c(
   "UnveilJ", 
   "UnveiliC", 
@@ -431,7 +431,7 @@ orders <- c(
   0.15, 
   seq(from = 0.2, to = 2, by = 0.1)
 )
-n_simulations <- 100#0
+n_simulations <- 10#00
 alpha <- 0.05
 # log-normal distributions: sd similar to BCI
 sd_lnorm  <- 1.8
