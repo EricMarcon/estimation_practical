@@ -609,18 +609,18 @@ ggtheme_set()
 # List all probabilities created above
 ls() %>% 
   subset(str_starts(., "p_")) ->
-  distribution_vars
+  distribution_probs
 
 # Prepare the output of the loop
 RMSE <- array(
   0, 
   dim = c(
-    length(distribution_vars),
+    length(distribution_probs),
     length(estimators),
     length(orders)
   ),
   dimnames = list(
-    Distribution = distribution_vars,
+    Distribution = distribution_probs,
     Estimator = estimators,
     Order = orders
   )
@@ -629,9 +629,9 @@ RMSE <- array(
 # Sample size
 sample_size <- 1000
 
-for (distribution_var in distribution_vars) {
+for (distribution_prob in distribution_probs) {
   # Pick a probability distribution
-  distribution_var %>% 
+  distribution_prob %>% 
     as.name() %>% 
     eval() ->
     the_probability
@@ -676,7 +676,7 @@ for (distribution_var in distribution_vars) {
    
     # Save RMSE
     RMSE[
-      which(distribution_vars == distribution_var),
+      which(distribution_probs == distribution_prob),
       which(estimators == estimator),
     ] <- profile_rmse
   }
@@ -690,9 +690,9 @@ RMSE %>%
   RMSE.tibble
 
 # Plots
-ggRMSE <- function(distribution_var, legend.position = "none") {
+ggRMSE <- function(distribution_prob, legend.position = "none") {
   RMSE.tibble %>% 
-    dplyr::filter(Distribution == distribution_var) %>% 
+    dplyr::filter(Distribution == distribution_prob) %>% 
     ggplot() +
     geom_line(aes(x = Order, y = RMSE, color = Estimator, lty = Estimator)) +
     theme(legend.position = legend.position)
