@@ -1,4 +1,4 @@
-![stability-wip](https://img.shields.io/badge/stability-work_in_progress-lightgrey.svg) ![rmarkdown](https://github.com/EricMarcon/estimation_practical/workflows/rmarkdown/badge.svg)
+![stability-wip](https://img.shields.io/badge/stability-work_in_progress-lightgrey.svg) [![Render and Publish](https://github.com/EricMarcon/estimation_practical/actions/workflows/quarto-publish.yml/badge.svg)](https://github.com/EricMarcon/estimation_practical/actions/workflows/quarto-publish.yml)
 
 # Practical Estimation of Diversity from Abundance Data
 
